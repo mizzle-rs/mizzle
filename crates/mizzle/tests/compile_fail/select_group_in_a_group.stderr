@@ -1,0 +1,31 @@
+error[E0277]: `(Column<UserTable, i64>,)` cannot be in a group of a query from `UserTable`
+  --> tests/compile_fail/select_group_in_a_group.rs:13:10
+   |
+13 |         .to_sql();
+   |          ^^^^^^ a group holds only columns of tables in this query and `sql!` expressions
+   |
+   = help: the trait `GroupField<UserTable, (At<0>,)>` is not implemented for `(Column<UserTable, i64>,)`
+help: the following other types implement trait `GroupField<S, I>`
+  --> src/column_alias.rs
+   |
+   | impl<F: GroupField<S, I>, S, I> GroupField<S, I> for Aliased<F> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Aliased<F>` implements `GroupField<S, I>`
+   |
+  ::: src/type_rules/group.rs
+   |
+   | impl<T: Table + InScope<S, I>, V: FromValue, K, S, I> GroupField<S, I> for Column<T, V, K> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Column<T, V, K>` implements `GroupField<S, I>`
+...
+   | impl<V: FromValue, S> GroupField<S, Nested> for Expr<V, S> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Expr<V, S>` implements `GroupField<S, Nested>`
+   = note: required for `(Column<UserTable, i64>, (Column<UserTable, i64>,))` to implement `SelectedField<UserTable, (At<0>, (At<0>,))>`
+   = note: required for `(Column<UserTable, i64>, (Column<UserTable, i64>, (Column<UserTable, i64>,)))` to implement `Selection<UserTable, (At<0>, (At<0>, (At<0>,)))>`
+   = note: required for `(Column<UserTable, i64>, (Column<UserTable, i64>, (Column<UserTable, i64>,)))` to implement `ListInScope<UserTable, Listed<(At<0>, (At<0>, (At<0>,)))>>`
+note: required by a bound in `mizzle::Select::<S, D, C>::to_sql`
+  --> src/select.rs
+   |
+   |     pub fn to_sql<I>(&self) -> (String, Vec<Value>)
+   |            ------ required by a bound in this associated function
+   |     where
+   |         C: ListInScope<S, I>,
+   |            ^^^^^^^^^^^^^^^^^ required by this bound in `Select::<S, D, C>::to_sql`

@@ -1,0 +1,92 @@
+error[E0277]: cannot compare `i64` with `mizzle::Placeholder<i32>`
+  --> tests/compile_fail/placeholder_of_another_type.rs:19:56
+   |
+19 |     let _ = select(()).from(users).where_(eq(users.id, input.id));
+   |                                           --           ^^^^^^^^ expected a `i64` value, or a `i64` column of a table in FROM
+   |                                           |
+   |                                           required by a bound introduced by this call
+   |
+help: the trait `Operand<i64, _, _>` is not implemented for `mizzle::Placeholder<i32>`
+      but trait `Operand<i32, _, Param>` is implemented for it
+  --> src/placeholder.rs
+   |
+   | impl<V, S> Operand<V, S, Param> for Placeholder<V> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `i32`, found `i64`
+note: required by a bound in `mizzle::eq`
+  --> src/conditions.rs
+   |
+   | pub fn eq<V, S, I, J>(
+   |        -- required by a bound in this function
+   |     left: impl ColumnOrExpr<V, S, I>,
+   |     right: impl Operand<V, S, J>,
+   |                 ^^^^^^^^^^^^^^^^ required by this bound in `eq`
+
+error[E0277]: cannot look for a `i64` in `mizzle::Placeholder<Vec<i32>>`
+  --> tests/compile_fail/placeholder_of_another_type.rs:20:62
+   |
+20 |     let _ = select(()).from(users).where_(in_array(users.id, input.ids));
+   |                                           --------           ^^^^^^^^^ expected a list of `i64` values, or a subquery with one `i64` column
+   |                                           |
+   |                                           required by a bound introduced by this call
+   |
+   = note: a subquery lists its column first: `select((column,)).from(table)`
+help: the trait `InArrayList<i64, _, _>` is not implemented for `mizzle::Placeholder<Vec<i32>>`
+      but trait `InArrayList<i32, _, Param>` is implemented for it
+  --> src/type_rules/list_operand.rs
+   |
+   | impl<V, S> InArrayList<V, S, Param> for Placeholder<Vec<V>> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `i32`, found `i64`
+note: required by a bound in `mizzle::in_array`
+  --> src/conditions.rs
+   |
+   | pub fn in_array<V, S, I, J>(
+   |        -------- required by a bound in this function
+   |     left: impl ColumnOrExpr<V, S, I>,
+   |     values: impl RightSide<Kind: InArrayList<V, S, J>>,
+   |                                  ^^^^^^^^^^^^^^^^^^^^ required by this bound in `in_array`
+
+error[E0277]: `mizzle::Placeholder<i32>` is not a number of rows
+  --> tests/compile_fail/placeholder_of_another_type.rs:21:42
+   |
+21 |     let _ = select(()).from(users).limit(input.id);
+   |                                    ----- ^^^^^^^^ `limit` and `offset` take an `i64`, or a placeholder of one
+   |                                    |
+   |                                    required by a bound introduced by this call
+   |
+   = help: the trait `RowLimit` is not implemented for `mizzle::Placeholder<i32>`
+help: the trait `RowLimit` is implemented for `mizzle::Placeholder<i64>`
+  --> src/type_rules/clauses.rs
+   |
+   | impl RowLimit for Placeholder<i64> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `mizzle::Select::<S, D, C>::limit`
+  --> src/select.rs
+   |
+   |     pub fn limit(mut self, limit: impl RowLimit) -> Self {
+   |                                        ^^^^^^^^ required by this bound in `Select::<S, D, C>::limit`
+
+error[E0277]: a `String` column cannot be set to `mizzle::Placeholder<i32>`
+  --> tests/compile_fail/placeholder_of_another_type.rs:22:43
+   |
+22 |     let _ = update(users).set(users.name, input.id);
+   |                           ---             ^^^^^^^^ expected a `String` value or expression
+   |                           |
+   |                           required by a bound introduced by this call
+   |
+help: the trait `ColumnValue<String, UserTable, _>` is not implemented for `mizzle::Placeholder<i32>`
+      but trait `ColumnValue<i32, UserTable, Param>` is implemented for it
+  --> src/placeholder.rs
+   |
+   | impl<V, S> ColumnValue<V, S> for Placeholder<V> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `i32`, found `String`
+note: required by a bound in `UpdateBuilder::<T, D>::set`
+  --> src/update.rs
+   |
+   |     pub fn set<V, K: Settable, I>(
+   |            --- required by a bound in this associated function
+...
+   |         value: impl ColumnValue<V, T, I>,
+   |                     ^^^^^^^^^^^^^^^^^^^^ required by this bound in `UpdateBuilder::<T, D>::set`

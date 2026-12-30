@@ -1,0 +1,81 @@
+error[E0277]: table `OrderTable` is not in this query's FROM clause
+  --> tests/compile_fail/returning_column_of_another_table.rs:19:10
+   |
+19 |         .returning_columns((users.id, orders.id));
+   |          ^^^^^^^^^^^^^^^^^ this column's table is not in FROM
+   |
+help: the trait `InScope<UserTable, _>` is not implemented for `OrderTable`
+  --> tests/compile_fail/returning_column_of_another_table.rs:10:10
+   |
+10 | #[derive(Table)]
+   |          ^^^^^
+   = note: the query selects from `UserTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: the trait `SelectedField<S, I>` is implemented for `Column<T, V, K>`
+  --> src/selection.rs
+   |
+   | impl<T: Table + InScope<S, I>, V: FromValue, K, S, I> SelectedField<S, I> for Column<T, V, K> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Column<OrderTable, i32>` to implement `SelectedField<UserTable, _>`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: table `OrderTable` is not in this query's FROM clause
+  --> tests/compile_fail/returning_column_of_another_table.rs:17:13
+   |
+17 |       let _ = insert(users)
+   |  _____________^
+18 | |         .values(&User { id: 1 })
+19 | |         .returning_columns((users.id, orders.id));
+   | |_________________________________________________^ this column's table is not in FROM
+   |
+help: the trait `InScope<UserTable, _>` is not implemented for `OrderTable`
+  --> tests/compile_fail/returning_column_of_another_table.rs:10:10
+   |
+10 | #[derive(Table)]
+   |          ^^^^^
+   = note: the query selects from `UserTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: the trait `SelectedField<S, I>` is implemented for `Column<T, V, K>`
+  --> src/selection.rs
+   |
+   | impl<T: Table + InScope<S, I>, V: FromValue, K, S, I> SelectedField<S, I> for Column<T, V, K> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Column<OrderTable, i32>` to implement `SelectedField<UserTable, _>`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: table `OrderTable` is not in this query's FROM clause
+  --> tests/compile_fail/returning_column_of_another_table.rs:19:39
+   |
+19 |         .returning_columns((users.id, orders.id));
+   |          -----------------            ^^^^^^^^^ this column's table is not in FROM
+   |          |
+   |          required by a bound introduced by this call
+   |
+help: the trait `InScope<UserTable, _>` is not implemented for `OrderTable`
+  --> tests/compile_fail/returning_column_of_another_table.rs:10:10
+   |
+10 | #[derive(Table)]
+   |          ^^^^^
+   = note: the query selects from `UserTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+   = help: the following other types implement trait `Selection<S, I>`:
+             `(F0, F1)` implements `Selection<S, (I0, I1)>`
+             `(F0, F1, F2)` implements `Selection<S, (I0, I1, I2)>`
+             `(F0, F1, F2, F3)` implements `Selection<S, (I0, I1, I2, I3)>`
+             `(F0, F1, F2, F3, F4)` implements `Selection<S, (I0, I1, I2, I3, I4)>`
+             `(F0, F1, F2, F3, F4, F5)` implements `Selection<S, (I0, I1, I2, I3, I4, I5)>`
+             `(F0, F1, F2, F3, F4, F5, F6)` implements `Selection<S, (I0, I1, I2, I3, I4, I5, I6)>`
+             `(F0, F1, F2, F3, F4, F5, F6, F7)` implements `Selection<S, (I0, I1, I2, I3, I4, I5, I6, I7)>`
+             `(F0, F1, F2, F3, F4, F5, F6, F7, F8)` implements `Selection<S, (I0, I1, I2, I3, I4, I5, I6, I7, I8)>`
+           and $N others
+   = note: required for `Column<OrderTable, i32>` to implement `SelectedField<UserTable, _>`
+   = note: required for `(Column<UserTable, i32>, Column<OrderTable, i32>)` to implement `Selection<UserTable, (At<0>, _)>`
+note: required by a bound in `Insert::<T, D>::returning_columns`
+  --> src/insert.rs
+   |
+   |     pub fn returning_columns<C, I>(self, columns: C) -> InsertReturning<T, C::Row, D>
+   |            ----------------- required by a bound in this associated function
+   |     where
+   |         C: Selection<T, I, Row: FromRow>,
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Insert::<T, D>::returning_columns`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

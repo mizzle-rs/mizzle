@@ -1,0 +1,77 @@
+error[E0277]: `OrderTable<Recent>` cannot name a CTE
+  --> tests/compile_fail/cte_named_by_a_table_alias.rs:19:54
+   |
+19 |     let _ = select(()).from(orders).limit(10).as_cte(recent);
+   |                                               ------ ^^^^^^ expected the table value of a struct with `#[table(subquery)]`, or `table.cte_alias::<Name>()`
+   |                                               |
+   |                                               required by a bound introduced by this call
+   |
+help: the trait `CteTable` is not implemented for `OrderTable<Recent>`
+  --> tests/compile_fail/cte_named_by_a_table_alias.rs:5:10
+   |
+ 5 | #[derive(Table)]
+   |          ^^^^^
+   = note: a table of the database, also under an alias, is read without `cte(..)`
+   = note: a write has rows to read only with `returning`
+help: the trait `CteTable` is implemented for `OrderTable<CteAlias<__Alias>>`
+  --> tests/compile_fail/cte_named_by_a_table_alias.rs:5:10
+   |
+ 5 | #[derive(Table)]
+   |          ^^^^^
+note: required by a bound in `mizzle::cte::<impl mizzle::Select<S, D, C>>::as_cte`
+  --> src/cte.rs
+   |
+   |     pub fn as_cte<T, I>(self, _table: T) -> Cte
+   |            ------ required by a bound in this associated function
+...
+   |         T: CteTable + DescribesRows<C::Row>,
+   |            ^^^^^^^^ required by this bound in `mizzle::cte::<impl Select<S, D, C>>::as_cte`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `OrderTable` cannot name a CTE
+  --> tests/compile_fail/cte_named_by_a_table_alias.rs:20:33
+   |
+20 |     let _ = select(()).from(cte(orders));
+   |                             --- ^^^^^^ expected the table value of a struct with `#[table(subquery)]`, or `table.cte_alias::<Name>()`
+   |                             |
+   |                             required by a bound introduced by this call
+   |
+help: the trait `CteTable` is not implemented for `OrderTable`
+  --> tests/compile_fail/cte_named_by_a_table_alias.rs:5:10
+   |
+ 5 | #[derive(Table)]
+   |          ^^^^^
+   = note: a table of the database, also under an alias, is read without `cte(..)`
+   = note: a write has rows to read only with `returning`
+help: the trait `CteTable` is implemented for `OrderTable<CteAlias<__Alias>>`
+  --> tests/compile_fail/cte_named_by_a_table_alias.rs:5:10
+   |
+ 5 | #[derive(Table)]
+   |          ^^^^^
+note: required by a bound in `mizzle::cte`
+  --> src/cte.rs
+   |
+   | pub fn cte<T: CteTable>(_table: T) -> CteName<T> {
+   |               ^^^^^^^^ required by this bound in `cte`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `CteName<OrderTable>` cannot be in `from` or a join
+  --> tests/compile_fail/cte_named_by_a_table_alias.rs:20:29
+   |
+20 |     let _ = select(()).from(cte(orders));
+   |                        ---- ^^^^^^^^^^^ expected a table, a subquery or a CTE
+   |                        |
+   |                        required by a bound introduced by this call
+   |
+   = help: the trait `FromItem` is not implemented for `CteName<OrderTable>`
+   = note: a subquery that calls `.correlated_with(table)` needs a lateral join, such as `left_join_lateral`
+help: the trait `FromItem` is implemented for `CteName<T>`
+  --> src/cte.rs
+   |
+   | impl<T: CteTable> FromItem for CteName<T> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `SelectBuilder::<D, C>::from`
+  --> src/select.rs
+   |
+   |     pub fn from<F: FromItem>(mut self, item: F) -> Select<F::Table, D, C> {
+   |                    ^^^^^^^^ required by this bound in `SelectBuilder::<D, C>::from`

@@ -1,0 +1,32 @@
+error[E0277]: `ProviderNameTable` does not describe the rows of this subquery, `Provider`
+  --> tests/compile_fail/cte_rows_of_other_types.rs:19:47
+   |
+19 |     let _ = select(()).from(providers).as_cte(providers_sq);
+   |                                        ------ ^^^^^^^^^^^^ the struct's fields must have the types of the listed columns, in list order
+   |                                        |
+   |                                        required by a bound introduced by this call
+   |
+help: the trait `DescribesRows<Provider>` is not implemented for `ProviderNameTable`
+  --> tests/compile_fail/cte_rows_of_other_types.rs:12:10
+   |
+12 | #[derive(Table)]
+   |          ^^^^^
+   = note: a column of an outer table, named with `.correlated_with(table)`, is an `Option`
+   = note: whole rows of a table are named by an alias of the table: `query.as_(table.alias::<Name>())`
+help: `ProviderNameTable<__Alias>` implements trait `DescribesRows<Row>`
+  --> tests/compile_fail/cte_rows_of_other_types.rs:12:10
+   |
+12 | #[derive(Table)]
+   |          ^^^^^
+   |          |
+   |          `DescribesRows<(String,)>`
+   |          `DescribesRows<ProviderName>`
+note: required by a bound in `mizzle::cte::<impl mizzle::Select<S, D, C>>::as_cte`
+  --> src/cte.rs
+   |
+   |     pub fn as_cte<T, I>(self, _table: T) -> Cte
+   |            ------ required by a bound in this associated function
+...
+   |         T: CteTable + DescribesRows<C::Row>,
+   |                       ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `mizzle::cte::<impl Select<S, D, C>>::as_cte`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,64 @@
+error[E0277]: `UserTable` is not a column list
+  --> tests/compile_fail/select_a_table_without_a_tuple.rs:17:20
+   |
+17 |     let _ = select(users).from(users);
+   |             ------ ^^^^^ expected `()` for whole rows, or a tuple of 1 to 16 columns, `sql!` expressions, tables or groups
+   |             |
+   |             required by a bound introduced by this call
+   |
+help: the trait `ColumnList` is not implemented for `UserTable`
+  --> tests/compile_fail/select_a_table_without_a_tuple.rs:4:10
+   |
+ 4 | #[derive(Table)]
+   |          ^^^^^
+   = note: a list of one field is a tuple too: `(users.id,)`
+   = help: the following other types implement trait `ColumnList`:
+             ()
+             (F0, F1)
+             (F0, F1, F2)
+             (F0, F1, F2, F3)
+             (F0, F1, F2, F3, F4)
+             (F0, F1, F2, F3, F4, F5)
+             (F0, F1, F2, F3, F4, F5, F6)
+             (F0, F1, F2, F3, F4, F5, F6, F7)
+           and $N others
+note: required by a bound in `mizzle::select`
+  --> src/select.rs
+   |
+   | pub fn select<C: ColumnList>(columns: C) -> SelectBuilder<(), C> {
+   |                  ^^^^^^^^^^ required by this bound in `select`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use a unary tuple instead
+   |
+17 |     let _ = select((users,)).from(users);
+   |                    +     ++
+
+error[E0277]: `Column<CityTable, i64>` is not a column list
+  --> tests/compile_fail/select_a_table_without_a_tuple.rs:18:20
+   |
+18 |     let _ = select(cities.id).from(cities);
+   |             ------ ^^^^^^^^^ expected `()` for whole rows, or a tuple of 1 to 16 columns, `sql!` expressions, tables or groups
+   |             |
+   |             required by a bound introduced by this call
+   |
+   = help: the trait `ColumnList` is not implemented for `Column<CityTable, i64>`
+   = note: a list of one field is a tuple too: `(users.id,)`
+   = help: the following other types implement trait `ColumnList`:
+             ()
+             (F0, F1)
+             (F0, F1, F2)
+             (F0, F1, F2, F3)
+             (F0, F1, F2, F3, F4)
+             (F0, F1, F2, F3, F4, F5)
+             (F0, F1, F2, F3, F4, F5, F6)
+             (F0, F1, F2, F3, F4, F5, F6, F7)
+           and $N others
+note: required by a bound in `mizzle::select`
+  --> src/select.rs
+   |
+   | pub fn select<C: ColumnList>(columns: C) -> SelectBuilder<(), C> {
+   |                  ^^^^^^^^^^ required by this bound in `select`
+help: use a unary tuple instead
+   |
+18 |     let _ = select((cities.id,)).from(cities);
+   |                    +         ++

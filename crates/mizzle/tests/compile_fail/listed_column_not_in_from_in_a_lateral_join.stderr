@@ -1,0 +1,20 @@
+error[E0277]: table `CityTable` is not in this query's FROM clause
+  --> tests/compile_fail/listed_column_not_in_from_in_a_lateral_join.rs:36:29
+   |
+36 |         .cross_join_lateral(orders_of_user.as_(ids));
+   |                             ^^^^^^^^^^^^^^^^^^^^^^^ this column's table is not in FROM
+   |
+help: the trait `InScope<Correlated<OrderTable, UserTable>, _>` is not implemented for `CityTable`
+  --> tests/compile_fail/listed_column_not_in_from_in_a_lateral_join.rs:11:10
+   |
+11 | #[derive(Table)]
+   |          ^^^^^
+   = note: the query selects from `Correlated<OrderTable, UserTable>`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: the trait `SelectedField<S, I>` is implemented for `Column<T, V, K>`
+  --> src/selection.rs
+   |
+   | impl<T: Table + InScope<S, I>, V: FromValue, K, S, I> SelectedField<S, I> for Column<T, V, K> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Column<CityTable, i64>` to implement `SelectedField<Correlated<OrderTable, UserTable>, _>`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

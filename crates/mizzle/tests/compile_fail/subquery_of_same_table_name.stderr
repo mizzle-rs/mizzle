@@ -1,0 +1,33 @@
+error[E0080]: evaluation panicked: a table of this subquery has the same name as a table of the outer query: give one of the two an alias (see `mizzle::Alias`)
+ --> src/correlated_subquery.rs
+  |
+  |         const { check_outer_names_are_free::<S, O>() };
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `mizzle::correlated_subquery::<impl mizzle::Select<ShopUserTable>>::correlated_with::<UserTable>::{constant#0}` failed inside this call
+  |
+note: inside `mizzle::table_info::check_outer_names_are_free::<ShopUserTable, UserTable>`
+ --> $RUST/core/src/panic.rs
+  |
+  |           $crate::panicking::panic_fmt($crate::const_format_args!($($t)+));
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the failure occurred here
+  |
+ ::: src/table_info.rs
+  |
+  | / ...   assert!(
+  | | ...       is_name_free(&O::TABLES[index], S::TABLES),
+  | | ...       "a table of this subquery has the same name as a table of the outer query: give one of the two an alias (see `mizzle::Al...
+  | | ...   );
+  | |_______- in this macro invocation
+
+note: erroneous constant encountered
+ --> src/correlated_subquery.rs
+  |
+  |         const { check_outer_names_are_free::<S, O>() };
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: the above error was encountered while instantiating `fn mizzle::correlated_subquery::<impl mizzle::Select<ShopUserTable>>::correlated_with::<UserTable>`
+  --> tests/compile_fail/subquery_of_same_table_name.rs:19:9
+   |
+19 | /         select(())
+20 | |             .from(shop_users)
+21 | |             .correlated_with(users)
+   | |___________________________________^

@@ -1,0 +1,12 @@
+error[E0277]: a `i32` column cannot be set to `String`
+  --> tests/compile_fail/default_fn_wrong_value_type.rs:12:27
+   |
+12 |     #[column(default_fn = text)]
+   |                           ^^^^ expected a `i32` value or expression
+   |
+help: the trait `ColumnValue<i32, TestTable, Param>` is not implemented for `String`
+      but trait `ColumnValue<String, TestTable, Param>` is implemented for `&str`
+  --> src/type_rules/write.rs
+   |
+   | impl<S> ColumnValue<String, S> for &str {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

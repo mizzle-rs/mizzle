@@ -1,0 +1,23 @@
+error[E0599]: no method named `returning` found for struct `InsertReturning<T, R, D>` in the current scope
+  --> tests/compile_fail/returning_twice.rs:13:52
+   |
+13 |     let _ = insert(users).values(&row).returning().returning();
+   |                           ------------             ^^^^^^^^^ method not found in `InsertReturning<UserTable, User>`
+   |                           |
+   |                           method `returning` is available on `Insert<UserTable>`
+
+error[E0599]: no method named `returning` found for struct `UpdateReturning<T, R, D, S>` in the current scope
+  --> tests/compile_fail/returning_twice.rs:14:60
+   |
+14 |     let _ = update(users).set(users.name, "a").returning().returning();
+   |                           --------------------             ^^^^^^^^^ method not found in `UpdateReturning<UserTable, WholeRows>`
+   |                           |
+   |                           method `returning` is available on `Update<UserTable>`
+
+error[E0599]: no method named `returning` found for struct `DeleteReturning<T, R, D>` in the current scope
+  --> tests/compile_fail/returning_twice.rs:15:39
+   |
+15 |     let _ = delete(users).returning().returning();
+   |             -------------             ^^^^^^^^^ method not found in `DeleteReturning<UserTable, User>`
+   |             |
+   |             method `returning` is available on `mizzle::Delete<UserTable>`

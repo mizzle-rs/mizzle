@@ -1,0 +1,35 @@
+error[E0080]: evaluation panicked: a table of this subquery has the same name as a table of the outer query: give one of the two an alias (see `mizzle::Alias`)
+ --> src/with_many.rs
+  |
+  |         const { check_outer_names_are_free::<M::From, S>() };
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `mizzle::with_many::<impl mizzle::Select<(CityTable, std::option::Option<UserTable>)>>::with_many::<ShopUserTable, mizzle::WholeRows, ()>::{constant#0}` failed inside this call
+  |
+note: inside `mizzle::table_info::check_outer_names_are_free::<ShopUserTable, (CityTable, Option<UserTable>)>`
+ --> $RUST/core/src/panic.rs
+  |
+  |           $crate::panicking::panic_fmt($crate::const_format_args!($($t)+));
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the failure occurred here
+  |
+ ::: src/table_info.rs
+  |
+  | / ...   assert!(
+  | | ...       is_name_free(&O::TABLES[index], S::TABLES),
+  | | ...       "a table of this subquery has the same name as a table of the outer query: give one of the two an alias (see `mizzle::A...
+  | | ...   );
+  | |_______- in this macro invocation
+
+note: erroneous constant encountered
+ --> src/with_many.rs
+  |
+  |         const { check_outer_names_are_free::<M::From, S>() };
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: the above error was encountered while instantiating `fn mizzle::with_many::<impl mizzle::Select<(CityTable, Option<UserTable>)>>::with_many::<ShopUserTable, WholeRows, ()>`
+  --> tests/compile_fail/with_many_same_table_name.rs:24:13
+   |
+24 |       let _ = select(())
+   |  _____________^
+25 | |         .from(cities)
+26 | |         .left_join(users, eq(users.id, cities.id))
+27 | |         .with_many(shop_users, eq(shop_users.id, users.id));
+   | |___________________________________________________________^

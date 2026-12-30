@@ -1,0 +1,33 @@
+error[E0277]: cannot compare `i32` with a subquery that returns `WholeRows`
+  --> tests/compile_fail/in_array_subquery_without_columns.rs:20:42
+   |
+20 |         .where_(in_array(orders.user_id, select(()).from(users)));
+   |                 --------                 ^^^^^^^^^^^^^^^^^^^^^^ expected a subquery that lists one `i32` column
+   |                 |
+   |                 required by a bound introduced by this call
+   |
+   = help: the trait `ComparableRows<i32>` is not implemented for `WholeRows`
+   = note: a subquery lists its column first: `select((column,)).from(table)`
+help: the following other types implement trait `ComparableRows<V>`
+  --> src/type_rules/operand.rs
+   |
+   | impl<V> ComparableRows<V> for (V,) {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(V,)` implements `ComparableRows<V>`
+   |
+   | impl<V> ComparableRows<V> for (Option<V>,) {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(Option<V>,)` implements `ComparableRows<V>`
+   |
+   | impl<V> ComparableRows<Option<V>> for (V,) {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(V,)` implements `ComparableRows<Option<V>>`
+   |
+   | impl<V, R: ComparableRows<V>> ComparableRows<V> for Combined<R> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Combined<R>` implements `ComparableRows<V>`
+   = note: required for `mizzle::Select<UserTable>` to implement `InArrayList<i32, _, ((), ())>`
+note: required by a bound in `mizzle::in_array`
+  --> src/conditions.rs
+   |
+   | pub fn in_array<V, S, I, J>(
+   |        -------- required by a bound in this function
+   |     left: impl ColumnOrExpr<V, S, I>,
+   |     values: impl RightSide<Kind: InArrayList<V, S, J>>,
+   |                                  ^^^^^^^^^^^^^^^^^^^^ required by this bound in `in_array`

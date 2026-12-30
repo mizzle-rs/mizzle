@@ -1,0 +1,45 @@
+[package]
+name = "mizzle-benchmarks"
+description = "Compares the speed of mizzle with tokio-postgres, sqlx and diesel."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[features]
+# Measures the spans of the driver too.
+tracing = ["mizzle-postgres/tracing", "dep:tracing", "dep:tracing-subscriber"]
+
+[dependencies]
+diesel.workspace = true
+mizzle.workspace = true
+mizzle-postgres.workspace = true
+sqlx.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+tracing = { workspace = true, features = ["std"], optional = true }
+tracing-subscriber = { workspace = true, features = ["fmt"], optional = true }
+
+[dev-dependencies]
+criterion = { workspace = true, features = ["cargo_bench_support"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "time"] }
+
+# Without tests here, `mise run check` never links libpq, which diesel needs.
+[lib]
+bench = false
+test = false
+doctest = false
+
+[[bench]]
+name = "insert"
+harness = false
+
+[[bench]]
+name = "load"
+harness = false
+
+[[bench]]
+name = "select"
+harness = false
+
+[lints]
+workspace = true

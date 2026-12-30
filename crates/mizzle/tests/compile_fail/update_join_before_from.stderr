@@ -1,0 +1,5 @@
+error[E0599]: no method named `full_join` found for struct `UpdateBuilder<T, D>` in the current scope
+  --> tests/compile_fail/update_join_before_from.rs:20:27
+   |
+20 |     let _ = update(users).full_join(cities, eq(cities.id, 1));
+   |                           ^^^^^^^^^ method not found in `UpdateBuilder<UserTable>`

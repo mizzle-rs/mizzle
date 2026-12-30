@@ -1,0 +1,16 @@
+error[E0277]: a `String` column cannot be set to `Expr<bool, _>`
+ --> tests/compile_fail/generated_wrong_value_type.rs:8:26
+  |
+8 |     #[column(generated = is_null(users.name))]
+  |                          -------^^^^^^^^^^^^
+  |                          |
+  |                          expected a `String` value or expression
+  |                          required by a bound introduced by this call
+  |
+help: the trait `ColumnValue<String, UserTable, Param>` is not implemented for `Expr<bool, _>`
+      but trait `ColumnValue<bool, UserTable, Param>` is implemented for `Expr<bool, UserTable>`
+ --> src/type_rules/write.rs
+  |
+  | impl<V, S> ColumnValue<V, S> for Expr<V, S> {
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: for that trait implementation, expected `bool`, found `String`

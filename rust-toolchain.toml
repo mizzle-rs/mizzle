@@ -1,0 +1,7 @@
+# Pinned so a new stable release cannot reword the trybuild snapshots.
+# To upgrade: bump the version, run `TRYBUILD=overwrite mise run test`, commit both.
+[toolchain]
+channel = "1.97.1"
+# `rust-src`: some snapshots quote a line of the standard library.
+components = ["rustfmt", "clippy", "rust-analyzer", "rust-src"]
+profile = "minimal"

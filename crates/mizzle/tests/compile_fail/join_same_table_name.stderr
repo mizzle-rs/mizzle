@@ -1,0 +1,34 @@
+error[E0080]: evaluation panicked: this adds a table whose name is already used in the query: give one of the two an alias (see `mizzle::Alias`)
+ --> src/join.rs
+  |
+  |         const { check_name_is_free::<S, B::Table>() };
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `mizzle::join::<impl mizzle::Select<UserTable>>::left_join::<ShopUserTable>::{constant#0}` failed inside this call
+  |
+note: inside `mizzle::table_info::check_name_is_free::<UserTable, ShopUserTable>`
+ --> $RUST/core/src/panic.rs
+  |
+  |           $crate::panicking::panic_fmt($crate::const_format_args!($($t)+));
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the failure occurred here
+  |
+ ::: src/table_info.rs
+  |
+  | /     assert!(
+  | |         is_name_free(&TableInfo::of::<B>(), S::TABLES),
+  | |         "this adds a table whose name is already used in the query: give one of the two an alias (see `mizzle::Alias`)"
+  | |     );
+  | |_____- in this macro invocation
+
+note: erroneous constant encountered
+ --> src/join.rs
+  |
+  |         const { check_name_is_free::<S, B::Table>() };
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: the above error was encountered while instantiating `fn mizzle::join::<impl mizzle::Select<UserTable>>::left_join::<ShopUserTable>`
+  --> tests/compile_fail/join_same_table_name.rs:18:13
+   |
+18 |       let _ = select(())
+   |  _____________^
+19 | |         .from(users)
+20 | |         .left_join(shop_users, eq(users.id, shop_users.id));
+   | |___________________________________________________________^

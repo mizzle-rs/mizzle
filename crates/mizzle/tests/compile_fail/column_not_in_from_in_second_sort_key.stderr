@@ -1,0 +1,33 @@
+error[E0277]: table `UserTable` is not in this query's FROM clause
+  --> tests/compile_fail/column_not_in_from_in_second_sort_key.rs:17:58
+   |
+17 |     let _ = select(()).from(orders).order_by((orders.id, users.id));
+   |                                     --------             ^^^^^^^^ this column's table is not in FROM
+   |                                     |
+   |                                     required by a bound introduced by this call
+   |
+help: the trait `InScope<OrderTable, _>` is not implemented for `UserTable`
+  --> tests/compile_fail/column_not_in_from_in_second_sort_key.rs:10:10
+   |
+10 | #[derive(Table)]
+   |          ^^^^^
+   = note: the query selects from `OrderTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+   = help: the following other types implement trait `SortKeys<S, I>`:
+             `(K0, K1)` implements `SortKeys<S, (I0, I1)>`
+             `(K0, K1, K2)` implements `SortKeys<S, (I0, I1, I2)>`
+             `(K0, K1, K2, K3)` implements `SortKeys<S, (I0, I1, I2, I3)>`
+             `(K0, K1, K2, K3, K4)` implements `SortKeys<S, (I0, I1, I2, I3, I4)>`
+             `(K0, K1, K2, K3, K4, K5)` implements `SortKeys<S, (I0, I1, I2, I3, I4, I5)>`
+             `(K0, K1, K2, K3, K4, K5, K6)` implements `SortKeys<S, (I0, I1, I2, I3, I4, I5, I6)>`
+             `(K0, K1, K2, K3, K4, K5, K6, K7)` implements `SortKeys<S, (I0, I1, I2, I3, I4, I5, I6, I7)>`
+             `(K0,)` implements `SortKeys<S, (I0,)>`
+   = note: required for `Column<UserTable, i64>` to implement `SortKeys<OrderTable, _>`
+   = note: 1 redundant requirement hidden
+   = note: required for `(Column<OrderTable, i64>, Column<UserTable, i64>)` to implement `SortKeys<OrderTable, (At<0>, _)>`
+note: required by a bound in `mizzle::Select::<S, D, C>::order_by`
+  --> src/select.rs
+   |
+   |     pub fn order_by<I>(mut self, keys: impl SortKeys<S, I>) -> Self {
+   |                                             ^^^^^^^^^^^^^^ required by this bound in `Select::<S, D, C>::order_by`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

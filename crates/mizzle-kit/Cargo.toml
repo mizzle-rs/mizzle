@@ -1,0 +1,29 @@
+[package]
+name = "mizzle-kit"
+description = "drizzle-kit-style migrations for mizzle: snapshots, diffs, SQL generation and check."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+mizzle.workspace = true
+clap.workspace = true
+jiff.workspace = true
+serde.workspace = true
+# `float_roundtrip`: without it, an `f64` option of a view can be read back as another number.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+thiserror.workspace = true
+uuid = { workspace = true, features = ["std", "v4"] }
+
+[dev-dependencies]
+mizzle = { workspace = true, features = ["jiff", "serde_json", "uuid"] }
+tokio = { workspace = true, features = ["macros", "rt"] }
+tokio-postgres = { workspace = true, features = ["runtime"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,8 @@
+error[E0277]: a `String` column is not an array
+  --> tests/compile_fail/array_contains_on_a_non_array_column.rs:14:17
+   |
+14 |         .where_(array_contains(posts.title, ["a"]));
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `array_contains`, `array_contained` and `array_overlaps` need an array column
+   |
+   = help: the trait `mizzle::type_rules::Array` is not implemented for `String`
+   = note: for a type of your own stored as an array, implement `mizzle::type_rules::Array`

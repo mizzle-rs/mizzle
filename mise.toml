@@ -1,0 +1,50 @@
+[env]
+DATABASE_URL = "postgres://drizzle:drizzle@localhost:54329/drizzle"
+# The Postgres with TLS on, for `examples/tls`.
+TLS_DATABASE_URL = "postgres://drizzle:drizzle@localhost:54330/drizzle"
+TLS_ROOT_CERTIFICATE = "{{config_root}}/examples/tls/test-certificates/root.crt"
+# Parallelism cap for builds and tests (this laptop crashes above it). Keep it.
+CARGO_BUILD_JOBS = "4"
+NEXTEST_TEST_THREADS = "4"
+RUST_TEST_THREADS = "4"
+
+[tools]
+cargo-nextest = "0.9.152"
+
+[tasks.fmt]
+description = "Format all code"
+run = "cargo fmt --all"
+
+[tasks."fmt:check"]
+description = "Fail if code is not formatted"
+run = "cargo fmt --all --check"
+
+[tasks.lint]
+description = "Clippy with warnings as errors, without and with the optional features"
+run = [
+  "cargo clippy --workspace --all-targets -- -D warnings",
+  "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+]
+
+[tasks."db:up"]
+description = "Start the two test Postgres servers, without and with TLS, and wait until they are healthy"
+run = ["examples/tls/create-test-certificates.sh", "docker compose up -d --wait"]
+
+[tasks.test]
+description = "Unit and integration tests (nextest) plus doctests, with every optional feature. Integration tests need `mise run db:up` first."
+run = [
+  "cargo nextest run --workspace --all-features --no-tests=pass",
+  "cargo test --workspace --all-features --doc",
+]
+
+[tasks."check:deps"]
+description = "Fail if a crate exceeds its dependency budget from docs/spec.md"
+run = "scripts/check-deps.sh"
+
+[tasks.bench]
+description = "Compare the speed of mizzle with tokio-postgres, sqlx and diesel. Needs `mise run db:up` first, and libpq."
+run = "cargo bench -p mizzle-benchmarks"
+
+[tasks.check]
+description = "Everything a change must keep green"
+depends = ["fmt:check", "lint", "check:deps", "test"]

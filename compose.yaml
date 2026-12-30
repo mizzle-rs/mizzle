@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:17
+    # Without it Postgres is PID 1, and restarts when a timed-out health check
+    # leaves a `pg_isready` behind that exits with 2, as a crashed backend does.
+    init: true
+    # Faster tests: test data does not have to survive a crash.
+    command: postgres -c fsync=off -c full_page_writes=off -c synchronous_commit=off
+    ports:
+      - "127.0.0.1:54329:5432"
+    environment:
+      POSTGRES_USER: drizzle
+      POSTGRES_PASSWORD: drizzle
+      POSTGRES_DB: drizzle
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drizzle -d drizzle"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+  # The same Postgres with TLS on, for `examples/tls`.
+  postgres-tls:
+    image: postgres:17
+    init: true
+    ports:
+      - "127.0.0.1:54330:5432"
+    environment:
+      POSTGRES_USER: drizzle
+      POSTGRES_PASSWORD: drizzle
+      POSTGRES_DB: drizzle
+    volumes:
+      # `mise run db:up` creates the folder. Without `create_host_path: false`
+      # Docker would create a missing one as root, and `db:up` could not write to it.
+      - type: bind
+        source: ./examples/tls/test-certificates
+        target: /certificates
+        read_only: true
+        bind:
+          create_host_path: false
+    # Postgres refuses a key file that belongs to another user, so it gets a copy.
+    entrypoint:
+      - sh
+      - -c
+      - |
+        install -o postgres -m 600 /certificates/server.key /tmp/server.key
+        exec docker-entrypoint.sh postgres -c ssl=on \
+          -c ssl_cert_file=/certificates/server.crt -c ssl_key_file=/tmp/server.key
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drizzle -d drizzle"]
+      interval: 2s
+      timeout: 3s
+      retries: 15

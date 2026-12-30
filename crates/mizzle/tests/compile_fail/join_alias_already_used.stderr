@@ -1,0 +1,35 @@
+error[E0080]: evaluation panicked: this adds a table whose name is already used in the query: give one of the two an alias (see `mizzle::Alias`)
+ --> src/join.rs
+  |
+  |         const { check_name_is_free::<S, B::Table>() };
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `mizzle::join::<impl mizzle::Select<(UserTable, CityTable)>>::inner_join::<UserTable<Users>>::{constant#0}` failed inside this call
+  |
+note: inside `mizzle::table_info::check_name_is_free::<(UserTable, CityTable), UserTable<Users>>`
+ --> $RUST/core/src/panic.rs
+  |
+  |           $crate::panicking::panic_fmt($crate::const_format_args!($($t)+));
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the failure occurred here
+  |
+ ::: src/table_info.rs
+  |
+  | /     assert!(
+  | |         is_name_free(&TableInfo::of::<B>(), S::TABLES),
+  | |         "this adds a table whose name is already used in the query: give one of the two an alias (see `mizzle::Alias`)"
+  | |     );
+  | |_____- in this macro invocation
+
+note: erroneous constant encountered
+ --> src/join.rs
+  |
+  |         const { check_name_is_free::<S, B::Table>() };
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: the above error was encountered while instantiating `fn mizzle::join::<impl mizzle::Select<(UserTable, CityTable)>>::inner_join::<UserTable<Users>>`
+  --> tests/compile_fail/join_alias_already_used.rs:26:13
+   |
+26 |       let _ = select(())
+   |  _____________^
+27 | |         .from(users)
+28 | |         .inner_join(cities, eq(cities.id, users.id))
+29 | |         .inner_join(manager, eq(manager.id, users.manager_id));
+   | |______________________________________________________________^

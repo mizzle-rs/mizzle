@@ -1,0 +1,26 @@
+error[E0277]: `mizzle::Select<PostTable, (), WithMany<(), BlogTable>>` cannot be the list of `with_many`
+  --> tests/compile_fail/with_many_inside_with_many.rs:27:20
+   |
+27 |         .with_many(posts_with_blogs, eq(posts.user_id, users.id));
+   |          --------- ^^^^^^^^^^^^^^^^ expected a table, or a select such as `select((posts.id,)).from(posts)`
+   |          |
+   |          required by a bound introduced by this call
+   |
+   = help: the trait `Children` is not implemented for `mizzle::Select<PostTable, (), WithMany<(), BlogTable>>`
+   = note: this select cannot call `with_many`, `correlated_with` or a set operator such as `union`
+help: the trait `Children` is implemented for `mizzle::Select<Q, D, C>`
+  --> src/with_many.rs
+   |
+   | / impl<Q, D, C> Children for Select<Q, D, C>
+   | | where
+   | |     Q: FromSet<Outer: NoOuterTables>,
+   | |     C: ColumnList,
+   | |__________________^
+note: required by a bound in `mizzle::with_many::<impl mizzle::Select<S, D, C>>::with_many`
+  --> src/with_many.rs
+   |
+   |     pub fn with_many<M, R, I>(
+   |            --------- required by a bound in this associated function
+...
+   |         M: Children,
+   |            ^^^^^^^^ required by this bound in `mizzle::with_many::<impl Select<S, D, C>>::with_many`

@@ -1,0 +1,33 @@
+error[E0277]: table `UserTable` is not in this query's FROM clause
+  --> tests/compile_fail/array_contains_column_not_in_from.rs:19:44
+   |
+19 |         .where_(array_contains(posts.tags, users.interests));
+   |                 --------------             ^^^^^^^^^^^^^^^ this column's table is not in FROM
+   |                 |
+   |                 required by a bound introduced by this call
+   |
+help: the trait `InScope<PostTable, _>` is not implemented for `UserTable`
+  --> tests/compile_fail/array_contains_column_not_in_from.rs:10:10
+   |
+10 | #[derive(Table)]
+   |          ^^^^^
+   = note: the query selects from `PostTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: the trait `ArrayOperand<E, S, I>` is implemented for `Column<T, V, K>`
+  --> src/type_rules/list_operand.rs
+   |
+   | / impl<T, V, K, E, S, I> ArrayOperand<E, S, I> for Column<T, V, K>
+   | | where
+   | |     T: Table + InScope<S, I>,
+   | |     V: Array<Element: SameElement<E>>,
+   | |______________________________________^
+   = note: required for `Column<UserTable, Vec<String>>` to implement `ArrayOperand<String, PostTable, _>`
+note: required by a bound in `mizzle::array_contains`
+  --> src/array_conditions.rs
+   |
+   | pub fn array_contains<V: Array, S, I, J>(
+   |        -------------- required by a bound in this function
+   |     left: impl ColumnOrExpr<V, S, I>,
+   |     values: impl RightSide<Kind: ArrayOperand<V::Element, S, J>>,
+   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `array_contains`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

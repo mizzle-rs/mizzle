@@ -1,0 +1,67 @@
+error[E0599]: no method named `snapshot` found for struct `TransactionOptions` in the current scope
+  --> tests/compile_fail/snapshot_without_its_isolation_level.rs:10:39
+   |
+10 |     let _ = TransactionOptions::new().snapshot(snapshot);
+   |                                       ^^^^^^^^ private field, not a method
+
+error[E0599]: no associated function or constant named `read_committed_from` found for struct `TransactionOptions` in the current scope
+  --> tests/compile_fail/snapshot_without_its_isolation_level.rs:11:33
+   |
+11 |     let _ = TransactionOptions::read_committed_from(snapshot);
+   |                                 ^^^^^^^^^^^^^^^^^^^ associated function or constant not found in `TransactionOptions`
+   |
+note: if you're trying to build a new `TransactionOptions` consider using one of the following associated functions:
+      TransactionOptions::new
+      TransactionOptions::read_uncommitted
+      TransactionOptions::read_committed
+      TransactionOptions::repeatable_read
+      and $N others
+  --> src/transaction_options.rs
+   |
+   |     pub fn new() -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^
+...
+   |     pub fn read_uncommitted() -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+   |     pub fn read_committed() -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+   |     pub fn repeatable_read() -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: there is an associated function `read_committed` with a similar name
+  --> src/transaction_options.rs
+   |
+   |     pub fn read_committed() -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no associated function or constant named `read_uncommitted_from` found for struct `TransactionOptions` in the current scope
+  --> tests/compile_fail/snapshot_without_its_isolation_level.rs:12:33
+   |
+12 |     let _ = TransactionOptions::read_uncommitted_from(snapshot);
+   |                                 ^^^^^^^^^^^^^^^^^^^^^ associated function or constant not found in `TransactionOptions`
+   |
+note: if you're trying to build a new `TransactionOptions` consider using one of the following associated functions:
+      TransactionOptions::new
+      TransactionOptions::read_uncommitted
+      TransactionOptions::read_committed
+      TransactionOptions::repeatable_read
+      and $N others
+  --> src/transaction_options.rs
+   |
+   |     pub fn new() -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^
+...
+   |     pub fn read_uncommitted() -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+   |     pub fn read_committed() -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+   |     pub fn repeatable_read() -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: there is an associated function `read_uncommitted` with a similar name
+  --> src/transaction_options.rs
+   |
+   |     pub fn read_uncommitted() -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

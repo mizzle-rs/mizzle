@@ -1,0 +1,5 @@
+error: a variant stored as its label cannot have fields
+ --> tests/compile_fail/enum_variant_with_fields.rs:8:5
+  |
+8 |     Custom(String),
+  |     ^^^^^^^^^^^^^^

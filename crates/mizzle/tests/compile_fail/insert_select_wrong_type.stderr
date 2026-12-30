@@ -1,0 +1,53 @@
+error[E0277]: a query that returns `i32` cannot fill a `String` column
+  --> tests/compile_fail/insert_select_wrong_type.rs:20:59
+   |
+20 |     let _ = insert(users1).columns((users1.name,)).select(ids);
+   |                                                    ------ ^^^ a column of this query has the type `i32`, the column to fill `String`
+   |                                                    |
+   |                                                    required by a bound introduced by this call
+   |
+   = help: the trait `FillsColumn<String>` is not implemented for `i32`
+help: the trait `InsertQuery<T, C, I>` is implemented for `mizzle::Select<S, Q, L>`
+  --> src/insert_select.rs
+   |
+   | / impl<T, C, S, Q, L, I> InsertQuery<T, C, I> for Select<S, Q, L>
+   | | where
+   | |     T: Table,
+   | |     S: FromSet,
+   | |     S::Outer: NoOuterTables,
+   | |     L: ListInScope<S, I, Row: FillsColumns<T, C>>,
+   | |__________________________________________________^
+   = note: required for `(i32,)` to implement `FillsColumns<User1Table, (String,)>`
+   = note: required for `mizzle::Select<User2Table, (), (Column<User2Table, i32>,)>` to implement `InsertQuery<User1Table, (String,), Listed<(At<0>,)>>`
+note: required by a bound in `mizzle::insert_select::<impl InsertBuilder<T, D, C, O>>::select`
+  --> src/insert_select.rs
+   |
+   |     pub fn select<Q: InsertQuery<T, C, I>, I>(self, query: Q) -> Insert<T, D> {
+   |                      ^^^^^^^^^^^^^^^^^^^^ required by this bound in `mizzle::insert_select::<impl InsertBuilder<T, D, C, O>>::select`
+
+error[E0277]: a query that returns `Option<String>` cannot fill a `String` column
+  --> tests/compile_fail/insert_select_wrong_type.rs:23:59
+   |
+23 |     let _ = insert(users1).columns((users1.name,)).select(nicknames);
+   |                                                    ------ ^^^^^^^^^ a column of this query has the type `Option<String>`, the column to fill `String`
+   |                                                    |
+   |                                                    required by a bound introduced by this call
+   |
+   = help: the trait `FillsColumn<String>` is not implemented for `Option<String>`
+help: the trait `InsertQuery<T, C, I>` is implemented for `mizzle::Select<S, Q, L>`
+  --> src/insert_select.rs
+   |
+   | / impl<T, C, S, Q, L, I> InsertQuery<T, C, I> for Select<S, Q, L>
+   | | where
+   | |     T: Table,
+   | |     S: FromSet,
+   | |     S::Outer: NoOuterTables,
+   | |     L: ListInScope<S, I, Row: FillsColumns<T, C>>,
+   | |__________________________________________________^
+   = note: required for `(Option<String>,)` to implement `FillsColumns<User1Table, (String,)>`
+   = note: required for `mizzle::Select<User2Table, (), (Column<User2Table, Option<String>>,)>` to implement `InsertQuery<User1Table, (String,), Listed<(At<0>,)>>`
+note: required by a bound in `mizzle::insert_select::<impl InsertBuilder<T, D, C, O>>::select`
+  --> src/insert_select.rs
+   |
+   |     pub fn select<Q: InsertQuery<T, C, I>, I>(self, query: Q) -> Insert<T, D> {
+   |                      ^^^^^^^^^^^^^^^^^^^^ required by this bound in `mizzle::insert_select::<impl InsertBuilder<T, D, C, O>>::select`

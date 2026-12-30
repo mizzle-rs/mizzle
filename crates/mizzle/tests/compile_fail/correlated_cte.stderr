@@ -1,0 +1,20 @@
+error[E0277]: a query in FROM, in a CTE, in an insert or in `prepare` cannot use the columns of an outer table
+  --> tests/compile_fail/correlated_cte.rs:27:10
+   |
+27 |         .as_cte(buyers);
+   |          ^^^^^^ this query calls `.correlated_with(table)`
+   |
+   = help: the trait `NoOuterTables` is not implemented for `(UserTable, ())`
+help: the trait `NoOuterTables` is implemented for `()`
+  --> src/type_rules/scope.rs
+   |
+   | impl NoOuterTables for () {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `mizzle::cte::<impl mizzle::Select<S, D, C>>::as_cte`
+  --> src/cte.rs
+   |
+   |     pub fn as_cte<T, I>(self, _table: T) -> Cte
+   |            ------ required by a bound in this associated function
+   |     where
+   |         S::Outer: NoOuterTables,
+   |                   ^^^^^^^^^^^^^ required by this bound in `mizzle::cte::<impl Select<S, D, C>>::as_cte`

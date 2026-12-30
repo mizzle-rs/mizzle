@@ -1,0 +1,50 @@
+error[E0277]: cannot compare `Option<String>` with `Option<&str>`
+  --> tests/compile_fail/borrowed_text_for_a_nullable_column.rs:10:58
+   |
+10 |     let _ = select(()).from(users).where_(eq(users.nick, Some("Jo")));
+   |                                           --             ^^^^^^^^^^ expected a `Option<String>` value, or a `Option<String>` column of a table in FROM
+   |                                           |
+   |                                           required by a bound introduced by this call
+   |
+   = help: the trait `Operand<Option<String>, _, _>` is not implemented for `Option<&str>`
+   = help: the following other types implement trait `Operand<V, S, I>`:
+             `&str` implements `Operand<String, S, Param>`
+             `Column<T, Option<V>, K>` implements `Operand<V, S, I>`
+             `Column<T, V, K>` implements `Operand<Option<V>, S, I>`
+             `Column<T, V, K>` implements `Operand<V, S, I>`
+             `Expr<V, S>` implements `Operand<V, S, Nested>`
+             `Expr<bool, S>` implements `Operand<Option<bool>, S, Nested>`
+             `mizzle::Placeholder<V>` implements `Operand<V, S, Param>`
+             `mizzle::Select<Q, D, C>` implements `Operand<V, S, (I, J)>`
+note: required by a bound in `mizzle::eq`
+  --> src/conditions.rs
+   |
+   | pub fn eq<V, S, I, J>(
+   |        -- required by a bound in this function
+   |     left: impl ColumnOrExpr<V, S, I>,
+   |     right: impl Operand<V, S, J>,
+   |                 ^^^^^^^^^^^^^^^^ required by this bound in `eq`
+
+error[E0277]: a `Option<String>` column cannot be set to `Option<&str>`
+  --> tests/compile_fail/borrowed_text_for_a_nullable_column.rs:11:43
+   |
+11 |     let _ = update(users).set(users.nick, Some("Jo"));
+   |                           ---             ^^^^^^^^^^ expected a `Option<String>` value or expression
+   |                           |
+   |                           required by a bound introduced by this call
+   |
+   = help: the trait `ColumnValue<Option<String>, UserTable, _>` is not implemented for `Option<&str>`
+   = help: the following other types implement trait `ColumnValue<V, S, I>`:
+             `&str` implements `ColumnValue<String, S>`
+             `Column<T, V, K>` implements `ColumnValue<Option<V>, S, mizzle::type_rules::Copied<I>>`
+             `Column<T, V, K>` implements `ColumnValue<V, S, mizzle::type_rules::Copied<I>>`
+             `Expr<V, S>` implements `ColumnValue<V, S>`
+             `mizzle::Placeholder<V>` implements `ColumnValue<V, S>`
+note: required by a bound in `UpdateBuilder::<T, D>::set`
+  --> src/update.rs
+   |
+   |     pub fn set<V, K: Settable, I>(
+   |            --- required by a bound in this associated function
+...
+   |         value: impl ColumnValue<V, T, I>,
+   |                     ^^^^^^^^^^^^^^^^^^^^ required by this bound in `UpdateBuilder::<T, D>::set`

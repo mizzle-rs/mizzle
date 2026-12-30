@@ -1,0 +1,14 @@
+error[E0277]: an insert cannot write this column: Postgres generates its value (`GeneratedExpression`)
+  --> tests/compile_fail/insert_columns_generated_column.rs:17:10
+   |
+17 |         .columns((identity_columns.generated_col,));
+   |          ^^^^^^^ a column of this list is generated
+   |
+   = help: the trait `Insertable<OverridingSystemValue>` is not implemented for `GeneratedExpression`
+   = note: to write a `generated always as identity` column, call `.overriding_system_value()` before `.columns(..)`
+help: the trait `Insertable<OverridingSystemValue>` is implemented for `GeneratedIdentity`
+  --> src/type_rules/write.rs
+   |
+   | impl Insertable<OverridingSystemValue> for GeneratedIdentity {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `(Column<IdentityColumnsTable, i32, GeneratedExpression>,)` to implement `InsertColumns<IdentityColumnsTable, OverridingSystemValue>`

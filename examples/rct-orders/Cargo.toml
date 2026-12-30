@@ -1,0 +1,16 @@
+[package]
+name = "rct-orders"
+description = "An rct-shaped domain crate that derives mizzle tables without tokio or a driver."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+async-trait.workspace = true
+mizzle = { workspace = true, features = ["jiff"] }
+jiff.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

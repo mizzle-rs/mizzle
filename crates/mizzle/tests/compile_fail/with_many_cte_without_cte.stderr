@@ -1,0 +1,20 @@
+error[E0277]: `NewestPostTable` is not a table of the database
+  --> tests/compile_fail/with_many_cte_without_cte.rs:19:10
+   |
+19 |         .with_many(newest, eq(newest.user_id, users.id));
+   |          ^^^^^^^^^ expected a table
+   |
+help: the trait `ReadableTable` is not implemented for `NewestPostTable`
+  --> tests/compile_fail/with_many_cte_without_cte.rs:10:10
+   |
+10 | #[derive(Table)]
+   |          ^^^^^
+   = note: a struct with `#[table(subquery)]` describes the rows of a subquery: pass `query.as_(table)` to `from` or a join, or `cte(table)` for a CTE
+   = note: a `sql!` in `from` or a join needs a table value that names its columns: `sql!(..).as_table(table)`
+help: the trait `ReadableTable` is implemented for `UserTable<__Alias>`
+  --> tests/compile_fail/with_many_cte_without_cte.rs:4:10
+   |
+ 4 | #[derive(Table)]
+   |          ^^^^^
+   = note: required for `NewestPostTable` to implement `FromItem`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

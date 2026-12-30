@@ -1,0 +1,20 @@
+error[E0277]: `Subquery<OrderCountTable, (UserTable, ())>` cannot be in `from` or a join
+  --> tests/compile_fail/correlated_subquery_in_from.rs:32:20
+   |
+32 |         .left_join(counts.as_(order_counts), eq(order_counts.user_id, users.id));
+   |          --------- ^^^^^^^^^^^^^^^^^^^^^^^^ expected a table, a subquery or a CTE
+   |          |
+   |          required by a bound introduced by this call
+   |
+   = help: the trait `FromItem` is not implemented for `Subquery<OrderCountTable, (UserTable, ())>`
+   = note: a subquery that calls `.correlated_with(table)` needs a lateral join, such as `left_join_lateral`
+help: the trait `FromItem` is implemented for `Subquery<T, O>`
+  --> src/subquery_in_from.rs
+   |
+   | impl<T: Table, O: NoOuterTables> FromItem for Subquery<T, O> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `mizzle::join::<impl mizzle::Select<S, D, C>>::left_join`
+  --> src/join.rs
+   |
+   |     pub fn left_join<B: FromItem>(self, item: B, on: Condition<S::Left>) -> Select<S::Left, D, C>
+   |                         ^^^^^^^^ required by this bound in `mizzle::join::<impl Select<S, D, C>>::left_join`

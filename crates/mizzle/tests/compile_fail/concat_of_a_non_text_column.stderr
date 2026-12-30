@@ -1,0 +1,16 @@
+error[E0277]: a `i64` column is not a text
+  --> tests/compile_fail/concat_of_a_non_text_column.rs:11:21
+   |
+11 |     let _ = select((concat(users.id, "!"),)).from(users);
+   |                     ^^^^^^^^^^^^^^^^^^^^^ `like`, `ilike`, `concat` and `substring` need a text column
+   |
+   = help: the trait `mizzle::type_rules::Text` is not implemented for `i64`
+   = note: for a type of your own stored as text, implement `mizzle::type_rules::Text`
+help: the following other types implement trait `mizzle::type_rules::Text`
+  --> src/type_rules/value_type.rs
+   |
+   | impl Text for String {
+   | ^^^^^^^^^^^^^^^^^^^^ `String`
+...
+   | impl<V: Text> Text for Option<V> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Option<V>`

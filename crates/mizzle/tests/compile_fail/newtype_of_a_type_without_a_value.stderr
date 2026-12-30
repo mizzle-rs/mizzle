@@ -1,0 +1,29 @@
+error[E0277]: `u64` cannot be a query parameter
+ --> tests/compile_fail/newtype_of_a_type_without_a_value.rs:5:16
+  |
+5 | struct OrderId(u64);
+  |                ^^^ `u64` does not implement `IntoValue`
+  |
+  = help: the trait `mizzle::IntoValue` is not implemented for `u64`
+  = note: derive or implement `mizzle::IntoValue` for `u64` to say which `Value` it becomes
+  = help: the following other types implement trait `mizzle::IntoValue`:
+            f32
+            f64
+            i16
+            i32
+            i64
+
+error[E0277]: `u64` cannot be read from a database column
+ --> tests/compile_fail/newtype_of_a_type_without_a_value.rs:5:16
+  |
+5 | struct OrderId(u64);
+  |                ^^^ `u64` does not implement `FromValue`
+  |
+  = help: the trait `mizzle::FromValue` is not implemented for `u64`
+  = note: derive or implement `mizzle::FromValue` for `u64` to say which `ValueRef` it reads
+  = help: the following other types implement trait `mizzle::FromValue`:
+            f32
+            f64
+            i16
+            i32
+            i64

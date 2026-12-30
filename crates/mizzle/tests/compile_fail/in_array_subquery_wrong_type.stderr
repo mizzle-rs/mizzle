@@ -1,0 +1,30 @@
+error[E0277]: cannot compare `i32` with a subquery that returns `(String,)`
+  --> tests/compile_fail/in_array_subquery_wrong_type.rs:21:42
+   |
+21 |         .where_(in_array(orders.user_id, names));
+   |                 --------                 ^^^^^ expected a subquery that lists one `i32` column
+   |                 |
+   |                 required by a bound introduced by this call
+   |
+   = help: the trait `ComparableRows<i32>` is not implemented for `(String,)`
+   = note: a subquery lists its column first: `select((column,)).from(table)`
+help: the following other types implement trait `ComparableRows<V>`
+  --> src/type_rules/operand.rs
+   |
+   | impl<V> ComparableRows<V> for (V,) {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(V,)` implements `ComparableRows<V>`
+   |
+   | impl<V> ComparableRows<V> for (Option<V>,) {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(Option<V>,)` implements `ComparableRows<V>`
+   |
+   | impl<V> ComparableRows<Option<V>> for (V,) {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(V,)` implements `ComparableRows<Option<V>>`
+   = note: required for `mizzle::Select<UserTable, (), (Column<UserTable, String>,)>` to implement `InArrayList<i32, _, ((), Listed<(At<0>,)>)>`
+note: required by a bound in `mizzle::in_array`
+  --> src/conditions.rs
+   |
+   | pub fn in_array<V, S, I, J>(
+   |        -------- required by a bound in this function
+   |     left: impl ColumnOrExpr<V, S, I>,
+   |     values: impl RightSide<Kind: InArrayList<V, S, J>>,
+   |                                  ^^^^^^^^^^^^^^^^^^^^ required by this bound in `in_array`

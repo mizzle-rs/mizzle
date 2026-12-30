@@ -1,0 +1,179 @@
+error[E0277]: `Written` cannot name a CTE
+  --> tests/compile_fail/cte_without_returning.rs:26:57
+   |
+26 |     let _ = with([written.clone()]).select(()).from(cte(Written));
+   |                                                     --- ^^^^^^^ expected the table value of a struct with `#[table(subquery)]`, or `table.cte_alias::<Name>()`
+   |                                                     |
+   |                                                     required by a bound introduced by this call
+   |
+help: the trait `CteTable` is not implemented for `Written`
+  --> tests/compile_fail/cte_without_returning.rs:18:1
+   |
+18 | struct Written;
+   | ^^^^^^^^^^^^^^
+   = note: a table of the database, also under an alias, is read without `cte(..)`
+   = note: a write has rows to read only with `returning`
+help: the following other types implement trait `CteTable`
+  --> tests/compile_fail/cte_without_returning.rs:6:10
+   |
+ 6 | #[derive(Table)]
+   |          ^^^^^ `ProductTable<CteAlias<__Alias>>`
+...
+12 | #[derive(Table)]
+   |          ^^^^^ `ProviderTable<CteAlias<__Alias>>`
+note: required by a bound in `mizzle::cte`
+  --> src/cte.rs
+   |
+   | pub fn cte<T: CteTable>(_table: T) -> CteName<T> {
+   |               ^^^^^^^^ required by this bound in `cte`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `CteName<Written>` cannot be in `from` or a join
+  --> tests/compile_fail/cte_without_returning.rs:26:53
+   |
+26 |     let _ = with([written.clone()]).select(()).from(cte(Written));
+   |                                                ---- ^^^^^^^^^^^^ expected a table, a subquery or a CTE
+   |                                                |
+   |                                                required by a bound introduced by this call
+   |
+   = help: the trait `FromItem` is not implemented for `CteName<Written>`
+   = note: a subquery that calls `.correlated_with(table)` needs a lateral join, such as `left_join_lateral`
+help: the trait `FromItem` is implemented for `CteName<T>`
+  --> src/cte.rs
+   |
+   | impl<T: CteTable> FromItem for CteName<T> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `SelectBuilder::<D, C>::from`
+  --> src/select.rs
+   |
+   |     pub fn from<F: FromItem>(mut self, item: F) -> Select<F::Table, D, C> {
+   |                    ^^^^^^^^ required by this bound in `SelectBuilder::<D, C>::from`
+
+error[E0277]: `Written` cannot name a CTE
+  --> tests/compile_fail/cte_without_returning.rs:30:24
+   |
+30 |         .left_join(cte(Written), sql!("true"));
+   |                    --- ^^^^^^^ expected the table value of a struct with `#[table(subquery)]`, or `table.cte_alias::<Name>()`
+   |                    |
+   |                    required by a bound introduced by this call
+   |
+help: the trait `CteTable` is not implemented for `Written`
+  --> tests/compile_fail/cte_without_returning.rs:18:1
+   |
+18 | struct Written;
+   | ^^^^^^^^^^^^^^
+   = note: a table of the database, also under an alias, is read without `cte(..)`
+   = note: a write has rows to read only with `returning`
+help: the following other types implement trait `CteTable`
+  --> tests/compile_fail/cte_without_returning.rs:6:10
+   |
+ 6 | #[derive(Table)]
+   |          ^^^^^ `ProductTable<CteAlias<__Alias>>`
+...
+12 | #[derive(Table)]
+   |          ^^^^^ `ProviderTable<CteAlias<__Alias>>`
+note: required by a bound in `mizzle::cte`
+  --> src/cte.rs
+   |
+   | pub fn cte<T: CteTable>(_table: T) -> CteName<T> {
+   |               ^^^^^^^^ required by this bound in `cte`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `CteName<Written>` cannot be in `from` or a join
+  --> tests/compile_fail/cte_without_returning.rs:30:20
+   |
+30 |         .left_join(cte(Written), sql!("true"));
+   |          --------- ^^^^^^^^^^^^ expected a table, a subquery or a CTE
+   |          |
+   |          required by a bound introduced by this call
+   |
+   = help: the trait `FromItem` is not implemented for `CteName<Written>`
+   = note: a subquery that calls `.correlated_with(table)` needs a lateral join, such as `left_join_lateral`
+help: the trait `FromItem` is implemented for `CteName<T>`
+  --> src/cte.rs
+   |
+   | impl<T: CteTable> FromItem for CteName<T> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `mizzle::join::<impl mizzle::Select<S, D, C>>::left_join`
+  --> src/join.rs
+   |
+   |     pub fn left_join<B: FromItem>(self, item: B, on: Condition<S::Left>) -> Select<S::Left, D, C>
+   |                         ^^^^^^^^ required by this bound in `mizzle::join::<impl Select<S, D, C>>::left_join`
+
+error[E0277]: `Written` cannot name a CTE
+  --> tests/compile_fail/cte_without_returning.rs:33:19
+   |
+33 |         .from(cte(Written))
+   |               --- ^^^^^^^ expected the table value of a struct with `#[table(subquery)]`, or `table.cte_alias::<Name>()`
+   |               |
+   |               required by a bound introduced by this call
+   |
+help: the trait `CteTable` is not implemented for `Written`
+  --> tests/compile_fail/cte_without_returning.rs:18:1
+   |
+18 | struct Written;
+   | ^^^^^^^^^^^^^^
+   = note: a table of the database, also under an alias, is read without `cte(..)`
+   = note: a write has rows to read only with `returning`
+help: the following other types implement trait `CteTable`
+  --> tests/compile_fail/cte_without_returning.rs:6:10
+   |
+ 6 | #[derive(Table)]
+   |          ^^^^^ `ProductTable<CteAlias<__Alias>>`
+...
+12 | #[derive(Table)]
+   |          ^^^^^ `ProviderTable<CteAlias<__Alias>>`
+note: required by a bound in `mizzle::cte`
+  --> src/cte.rs
+   |
+   | pub fn cte<T: CteTable>(_table: T) -> CteName<T> {
+   |               ^^^^^^^^ required by this bound in `cte`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `CteName<Written>` cannot be in `from` or a join
+  --> tests/compile_fail/cte_without_returning.rs:33:15
+   |
+33 |         .from(cte(Written))
+   |          ---- ^^^^^^^^^^^^ expected a table, a subquery or a CTE
+   |          |
+   |          required by a bound introduced by this call
+   |
+   = help: the trait `FromItem` is not implemented for `CteName<Written>`
+   = note: a subquery that calls `.correlated_with(table)` needs a lateral join, such as `left_join_lateral`
+help: the trait `FromItem` is implemented for `CteName<T>`
+  --> src/cte.rs
+   |
+   | impl<T: CteTable> FromItem for CteName<T> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `mizzle::update_from::<impl UpdateBuilder<T, D>>::from`
+  --> src/update_from.rs
+   |
+   |     pub fn from<A: FromItem>(self, item: A) -> UpdateFrom<T, A::Table, D> {
+   |                    ^^^^^^^^ required by this bound in `mizzle::update_from::<impl UpdateBuilder<T, D>>::from`
+
+error[E0277]: `ProductTable<CteAlias<Written>>` is not an alias: the table needs one here, from `table.alias::<Name>()`
+  --> tests/compile_fail/cte_without_returning.rs:36:37
+   |
+36 |     let _ = delete(products).as_cte(products.cte_alias::<Written>());
+   |                              ------ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |                              |
+   |                              required by a bound introduced by this call
+   |
+help: the trait `mizzle::Alias` is not implemented for `ProductTable<CteAlias<Written>>`
+  --> tests/compile_fail/cte_without_returning.rs:6:10
+   |
+ 6 | #[derive(Table)]
+   |          ^^^^^
+   = note: `Name` is a type of your own that implements `mizzle::Alias`
+   = note: a write without `returning` has no rows, so `as_cte` takes `Name` itself: call `returning` first to read them
+help: the trait `mizzle::Alias` is implemented for `Written`
+  --> tests/compile_fail/cte_without_returning.rs:20:1
+   |
+20 | impl Alias for Written {
+   | ^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `mizzle::write_cte::<impl mizzle::Delete<T, D>>::as_cte`
+  --> src/write_cte.rs
+   |
+   |     pub fn as_cte<A: Alias>(self, _name: A) -> Cte {
+   |                      ^^^^^ required by this bound in `mizzle::write_cte::<impl Delete<T, D>>::as_cte`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,29 @@
+error[E0277]: table `OrderTable` is not in this query's FROM clause
+  --> tests/compile_fail/where_with_a_list_not_in_from.rs:18:55
+   |
+18 |     let _ = select((users.id,)).from(users).where_(eq(orders.id, 1));
+   |                                                    -- ^^^^^^^^^ this column's table is not in FROM
+   |                                                    |
+   |                                                    required by a bound introduced by this call
+   |
+help: the trait `InScope<UserTable, _>` is not implemented for `OrderTable`
+  --> tests/compile_fail/where_with_a_list_not_in_from.rs:11:10
+   |
+11 | #[derive(Table)]
+   |          ^^^^^
+   = note: the query selects from `UserTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: the trait `ColumnOrExpr<V, S, I>` is implemented for `Column<T, V, K>`
+  --> src/type_rules/operand.rs
+   |
+   | impl<T: Table + InScope<S, I>, V, K, S, I> ColumnOrExpr<V, S, I> for Column<T, V, K> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Column<OrderTable, i64>` to implement `ColumnOrExpr<i64, UserTable, _>`
+note: required by a bound in `mizzle::eq`
+  --> src/conditions.rs
+   |
+   | pub fn eq<V, S, I, J>(
+   |        -- required by a bound in this function
+   |     left: impl ColumnOrExpr<V, S, I>,
+   |                ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `eq`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

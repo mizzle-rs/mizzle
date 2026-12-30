@@ -1,0 +1,24 @@
+error[E0277]: cannot use `Aliased<Expr<String, _>>` as a key of `group_by` or `distinct_on`
+  --> tests/compile_fail/column_name_in_group_by.rs:13:45
+   |
+13 |     let _ = select(()).from(users).group_by(name);
+   |                                    -------- ^^^^ expected a column, a `sql!` expression, or a tuple of these
+   |                                    |
+   |                                    required by a bound introduced by this call
+   |
+   = help: the trait `GroupKeys<UserTable, _>` is not implemented for `Aliased<Expr<String, _>>`
+   = help: the following other types implement trait `GroupKeys<S, I>`:
+             `(K0, K1)` implements `GroupKeys<S, (I0, I1)>`
+             `(K0, K1, K2)` implements `GroupKeys<S, (I0, I1, I2)>`
+             `(K0, K1, K2, K3)` implements `GroupKeys<S, (I0, I1, I2, I3)>`
+             `(K0, K1, K2, K3, K4)` implements `GroupKeys<S, (I0, I1, I2, I3, I4)>`
+             `(K0, K1, K2, K3, K4, K5)` implements `GroupKeys<S, (I0, I1, I2, I3, I4, I5)>`
+             `(K0, K1, K2, K3, K4, K5, K6)` implements `GroupKeys<S, (I0, I1, I2, I3, I4, I5, I6)>`
+             `(K0, K1, K2, K3, K4, K5, K6, K7)` implements `GroupKeys<S, (I0, I1, I2, I3, I4, I5, I6, I7)>`
+             `(K0,)` implements `GroupKeys<S, (I0,)>`
+           and $N others
+note: required by a bound in `mizzle::Select::<S, D, C>::group_by`
+  --> src/select.rs
+   |
+   |     pub fn group_by<I>(mut self, keys: impl GroupKeys<S, I>) -> Self
+   |                                             ^^^^^^^^^^^^^^^ required by this bound in `Select::<S, D, C>::group_by`

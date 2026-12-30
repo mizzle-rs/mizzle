@@ -1,0 +1,34 @@
+error[E0080]: evaluation panicked: a column in the list of `with_many` cannot have a name: leave out `as_`, and sort by the column or the expression itself
+ --> $RUST/core/src/panic.rs
+  |
+  |           $crate::panicking::panic_fmt($crate::const_format_args!($($t)+));
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `mizzle::with_many::<impl mizzle::Select<UserTable>>::with_many::<mizzle::Select<PostTable, (), (mizzle::Aliased<mizzle::Expr<i32, PostTable>>,)>, (i32,), mizzle::type_rules::Listed<(mizzle::type_rules::Nested,)>>::{constant#1}` failed here
+  |
+ ::: src/with_many.rs
+  |
+  | / ...   assert!(
+  | | ...       !<M::Columns as ColumnList>::HAS_NAMES,
+  | | ...       "a column in the list of `with_many` cannot have a name: leave out `as_`, and sort by the column or the expression itself"
+  | | ...   );
+  | |_______- in this macro invocation
+
+note: erroneous constant encountered
+ --> src/with_many.rs
+  |
+  | / ...   const {
+  | | ...       assert!(
+  | | ...           !<M::Columns as ColumnList>::HAS_NAMES,
+  | | ...           "a column in the list of `with_many` cannot have a name: leave out `as_`, and sort by the column or the expression ...
+  | | ...       );
+  | | ...   };
+  | |_______^
+
+note: the above error was encountered while instantiating `fn mizzle::with_many::<impl mizzle::Select<UserTable>>::with_many::<mizzle::Select<PostTable, (), (Aliased<Expr<i32, PostTable>>,)>, (i32,), Listed<(Nested,)>>`
+  --> tests/compile_fail/with_many_named_column.rs:20:13
+   |
+20 |       let _ = select(()).from(users).with_many(
+   |  _____________^
+21 | |         select((newest_first.clone(),)).from(posts).order_by(newest_first),
+22 | |         eq(posts.user_id, users.id),
+23 | |     );
+   | |_____^

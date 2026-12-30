@@ -1,0 +1,20 @@
+error[E0277]: `OrderCountTable` is not a table of the database
+  --> tests/compile_fail/update_from_subquery_table_without_its_query.rs:20:10
+   |
+20 |         .from(order_counts)
+   |          ^^^^ expected a table
+   |
+help: the trait `ReadableTable` is not implemented for `OrderCountTable`
+  --> tests/compile_fail/update_from_subquery_table_without_its_query.rs:11:10
+   |
+11 | #[derive(Table)]
+   |          ^^^^^
+   = note: a struct with `#[table(subquery)]` describes the rows of a subquery: pass `query.as_(table)` to `from` or a join, or `cte(table)` for a CTE
+   = note: a `sql!` in `from` or a join needs a table value that names its columns: `sql!(..).as_table(table)`
+help: the trait `ReadableTable` is implemented for `UserTable<__Alias>`
+  --> tests/compile_fail/update_from_subquery_table_without_its_query.rs:4:10
+   |
+ 4 | #[derive(Table)]
+   |          ^^^^^
+   = note: required for `OrderCountTable` to implement `FromItem`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

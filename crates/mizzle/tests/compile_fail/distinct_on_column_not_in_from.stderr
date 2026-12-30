@@ -1,0 +1,27 @@
+error[E0277]: table `UserTable` is not in this query's FROM clause
+  --> tests/compile_fail/distinct_on_column_not_in_from.rs:18:49
+   |
+18 |     let _ = select(()).from(orders).distinct_on(users.id);
+   |                                     ----------- ^^^^^^^^ this column's table is not in FROM
+   |                                     |
+   |                                     required by a bound introduced by this call
+   |
+help: the trait `InScope<OrderTable, _>` is not implemented for `UserTable`
+  --> tests/compile_fail/distinct_on_column_not_in_from.rs:11:10
+   |
+11 | #[derive(Table)]
+   |          ^^^^^
+   = note: the query selects from `OrderTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: the trait `GroupKeys<S, I>` is implemented for `Column<T, V, K>`
+  --> src/group_by.rs
+   |
+   | impl<T: Table + InScope<S, I>, V, K, S, I> GroupKeys<S, I> for Column<T, V, K> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Column<UserTable, i64>` to implement `GroupKeys<OrderTable, _>`
+note: required by a bound in `mizzle::distinct::<impl mizzle::Select<S, D, C>>::distinct_on`
+  --> src/distinct.rs
+   |
+   |     pub fn distinct_on<I>(self, keys: impl GroupKeys<S, I>) -> Self
+   |                                            ^^^^^^^^^^^^^^^ required by this bound in `mizzle::distinct::<impl Select<S, D, C>>::distinct_on`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

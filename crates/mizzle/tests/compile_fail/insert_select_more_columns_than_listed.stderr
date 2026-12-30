@@ -1,0 +1,26 @@
+error[E0277]: the query returns `(String, bool)`, but the columns of the insert are `(String,)`
+  --> tests/compile_fail/insert_select_more_columns_than_listed.rs:21:59
+   |
+21 |     let _ = insert(users1).columns((users1.name,)).select(query);
+   |                                                    ------ ^^^^^ this query returns `(String, bool)`
+   |                                                    |
+   |                                                    required by a bound introduced by this call
+   |
+   = help: the trait `FillsColumns<User1Table, (String,)>` is not implemented for `(String, bool)`
+   = note: the query lists one value for each column of the insert, in the same order
+   = help: the following other types implement trait `FillsColumns<T, C>`:
+             `(V0, V1)` implements `FillsColumns<T, (C0, C1)>`
+             `(V0, V1, V2)` implements `FillsColumns<T, (C0, C1, C2)>`
+             `(V0, V1, V2, V3)` implements `FillsColumns<T, (C0, C1, C2, C3)>`
+             `(V0, V1, V2, V3, V4)` implements `FillsColumns<T, (C0, C1, C2, C3, C4)>`
+             `(V0, V1, V2, V3, V4, V5)` implements `FillsColumns<T, (C0, C1, C2, C3, C4, C5)>`
+             `(V0, V1, V2, V3, V4, V5, V6)` implements `FillsColumns<T, (C0, C1, C2, C3, C4, C5, C6)>`
+             `(V0, V1, V2, V3, V4, V5, V6, V7)` implements `FillsColumns<T, (C0, C1, C2, C3, C4, C5, C6, C7)>`
+             `(V0, V1, V2, V3, V4, V5, V6, V7, V8)` implements `FillsColumns<T, (C0, C1, C2, C3, C4, C5, C6, C7, C8)>`
+           and $N others
+   = note: required for `mizzle::Select<User2Table, (), (Column<User2Table, String>, Column<User2Table, bool>)>` to implement `InsertQuery<User1Table, (String,), Listed<(At<0>, At<0>)>>`
+note: required by a bound in `mizzle::insert_select::<impl InsertBuilder<T, D, C, O>>::select`
+  --> src/insert_select.rs
+   |
+   |     pub fn select<Q: InsertQuery<T, C, I>, I>(self, query: Q) -> Insert<T, D> {
+   |                      ^^^^^^^^^^^^^^^^^^^^ required by this bound in `mizzle::insert_select::<impl InsertBuilder<T, D, C, O>>::select`

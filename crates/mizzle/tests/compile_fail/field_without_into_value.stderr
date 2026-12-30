@@ -1,0 +1,22 @@
+error[E0277]: `OrderId` cannot be a query parameter
+  --> tests/compile_fail/field_without_into_value.rs:19:9
+   |
+19 |     id: OrderId,
+   |         ^^^^^^^ `OrderId` does not implement `IntoValue`
+   |
+help: the trait `IntoValue` is not implemented for `OrderId`
+  --> tests/compile_fail/field_without_into_value.rs:6:1
+   |
+ 6 | struct OrderId(i64);
+   | ^^^^^^^^^^^^^^
+   = note: derive or implement `mizzle::IntoValue` for `OrderId` to say which `Value` it becomes
+   = help: the following other types implement trait `IntoValue`:
+             &str
+             Option<T>
+             String
+             Vec<T>
+             Vec<u8>
+             bool
+             f32
+             f64
+           and $N others

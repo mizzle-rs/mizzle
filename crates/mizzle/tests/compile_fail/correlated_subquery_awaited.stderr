@@ -1,0 +1,15 @@
+error[E0599]: no method named `all` found for struct `mizzle::Select<Correlated<OrderTable, UserTable>>` in the current scope
+  --> tests/compile_fail/correlated_subquery_awaited.rs:24:10
+   |
+19 |       let _ = db
+   |  _____________-
+20 | |         .select(())
+21 | |         .from(orders)
+22 | |         .correlated_with(users)
+23 | |         .where_(eq(orders.user_id, users.id))
+24 | |         .all()
+   | |         -^^^ method not found in `mizzle::Select<Correlated<OrderTable, UserTable>>`
+   | |_________|
+   |
+   |
+   = note: the method was found for `mizzle::Select<S, &'a D, C>`

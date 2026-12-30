@@ -1,0 +1,109 @@
+error[E0080]: evaluation panicked: this insert does not list every column that needs a value: add each column that is not an `Option` and has no default in the database, or give it one with `#[column(default = ..)]`
+ --> src/insert_columns.rs
+  |
+  |         const { check_no_column_is_missing::<T, O, C>() };
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `mizzle::insert_columns::<impl mizzle::InsertBuilder<CityTable>>::columns::<(mizzle::Column<CityTable, i16, mizzle::type_rules::WritableWithDefault>, mizzle::Column<CityTable, std::option::Option<i32>, mizzle::type_rules::WritableWithDefault>)>::{constant#0}` failed inside this call
+  |
+note: inside `mizzle::insert_columns::check_no_column_is_missing::<CityTable, SystemValue, (Column<CityTable, i16, WritableWithDefault>, Column<CityTable, Option<i32>, WritableWithDefault>)>`
+ --> $RUST/core/src/panic.rs
+  |
+  |           $crate::panicking::panic_fmt($crate::const_format_args!($($t)+));
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the failure occurred here
+  |
+ ::: src/insert_columns.rs
+  |
+  | /     assert!(
+  | |         C::NEEDED_COLUMNS >= needed,
+  | |         "this insert does not list every column that needs a value: add each column that is not an `Option` and has no default in ...
+  | |     );
+  | |_____- in this macro invocation
+
+note: erroneous constant encountered
+ --> src/insert_columns.rs
+  |
+  |         const { check_no_column_is_missing::<T, O, C>() };
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: the above error was encountered while instantiating `fn mizzle::insert_columns::<impl InsertBuilder<CityTable>>::columns::<(Column<CityTable, i16, WritableWithDefault>, Column<CityTable, Option<i32>, WritableWithDefault>)>`
+  --> tests/compile_fail/insert_columns_without_a_required_column_of_a_model.rs:48:13
+   |
+48 |     let _ = insert(cities).columns((cities.id, cities.population));
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0080]: evaluation panicked: this insert does not list every column that needs a value: add each column that is not an `Option` and has no default in the database, or give it one with `#[column(default = ..)]`
+ --> src/insert_columns.rs
+  |
+  |         const { check_no_column_is_missing::<T, O, C>() };
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `mizzle::insert_columns::<impl mizzle::InsertBuilder<ClassTable>>::columns::<(mizzle::Column<ClassTable, i32, mizzle::type_rules::WritableWithDefault>, mizzle::Column<ClassTable, std::option::Option<std::string::String>>)>::{constant#0}` failed inside this call
+  |
+note: inside `mizzle::insert_columns::check_no_column_is_missing::<ClassTable, SystemValue, (Column<ClassTable, i32, WritableWithDefault>, Column<ClassTable, Option<String>>)>`
+ --> $RUST/core/src/panic.rs
+  |
+  |           $crate::panicking::panic_fmt($crate::const_format_args!($($t)+));
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the failure occurred here
+  |
+ ::: src/insert_columns.rs
+  |
+  | /     assert!(
+  | |         C::NEEDED_COLUMNS >= needed,
+  | |         "this insert does not list every column that needs a value: add each column that is not an `Option` and has no default in ...
+  | |     );
+  | |_____- in this macro invocation
+
+note: the above error was encountered while instantiating `fn mizzle::insert_columns::<impl InsertBuilder<ClassTable>>::columns::<(Column<ClassTable, i32, WritableWithDefault>, Column<ClassTable, Option<String>>)>`
+  --> tests/compile_fail/insert_columns_without_a_required_column_of_a_model.rs:49:13
+   |
+49 |     let _ = insert(classes).columns((classes.id, classes.class));
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0080]: evaluation panicked: this insert does not list every column that needs a value: add each column that is not an `Option` and has no default in the database, or give it one with `#[column(default = ..)]`
+ --> src/insert_columns.rs
+  |
+  |         const { check_no_column_is_missing::<T, O, C>() };
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `mizzle::insert_columns::<impl mizzle::InsertBuilder<TestTable>>::columns::<(mizzle::Column<TestTable, std::option::Option<std::string::String>>,)>::{constant#0}` failed inside this call
+  |
+note: inside `mizzle::insert_columns::check_no_column_is_missing::<TestTable, SystemValue, (Column<TestTable, Option<String>>,)>`
+ --> $RUST/core/src/panic.rs
+  |
+  |           $crate::panicking::panic_fmt($crate::const_format_args!($($t)+));
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the failure occurred here
+  |
+ ::: src/insert_columns.rs
+  |
+  | /     assert!(
+  | |         C::NEEDED_COLUMNS >= needed,
+  | |         "this insert does not list every column that needs a value: add each column that is not an `Option` and has no default in ...
+  | |     );
+  | |_____- in this macro invocation
+
+note: the above error was encountered while instantiating `fn mizzle::insert_columns::<impl InsertBuilder<TestTable>>::columns::<(Column<TestTable, Option<String>>,)>`
+  --> tests/compile_fail/insert_columns_without_a_required_column_of_a_model.rs:50:13
+   |
+50 |     let _ = insert(tests).columns((tests.parent_ref,));
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0080]: evaluation panicked: this insert does not list every column that needs a value: add each column that is not an `Option` and has no default in the database, or give it one with `#[column(default = ..)]`
+ --> src/insert_columns.rs
+  |
+  |         const { check_no_column_is_missing::<T, O, C>() };
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `mizzle::insert_columns::<impl mizzle::InsertBuilder<UserTable>>::columns::<(mizzle::Column<UserTable, i32, mizzle::type_rules::WritableWithDefault>, mizzle::Column<UserTable, std::option::Option<std::string::String>>)>::{constant#0}` failed inside this call
+  |
+note: inside `mizzle::insert_columns::check_no_column_is_missing::<UserTable, SystemValue, (Column<UserTable, i32, WritableWithDefault>, Column<UserTable, Option<String>>)>`
+ --> $RUST/core/src/panic.rs
+  |
+  |           $crate::panicking::panic_fmt($crate::const_format_args!($($t)+));
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the failure occurred here
+  |
+ ::: src/insert_columns.rs
+  |
+  | /     assert!(
+  | |         C::NEEDED_COLUMNS >= needed,
+  | |         "this insert does not list every column that needs a value: add each column that is not an `Option` and has no default in ...
+  | |     );
+  | |_____- in this macro invocation
+
+note: the above error was encountered while instantiating `fn mizzle::insert_columns::<impl InsertBuilder<UserTable>>::columns::<(Column<UserTable, i32, WritableWithDefault>, Column<UserTable, Option<String>>)>`
+  --> tests/compile_fail/insert_columns_without_a_required_column_of_a_model.rs:51:13
+   |
+51 |     let _ = insert(users).columns((users.id, users.first_name));
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

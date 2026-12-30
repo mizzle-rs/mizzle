@@ -1,0 +1,23 @@
+error[E0277]: a `i32` column cannot be set to `Expr<i32, OrderTable>`
+  --> tests/compile_fail/excluded_column_of_another_table.rs:17:54
+   |
+17 |     let _ = DoUpdate::target(users.id).set(users.id, excluded(orders.id));
+   |                                        ---           ^^^^^^^^^^^^^^^^^^^ expected a `i32` value or expression
+   |                                        |
+   |                                        required by a bound introduced by this call
+   |
+help: the trait `ColumnValue<i32, UserTable, Param>` is not implemented for `Expr<i32, OrderTable>`
+      but trait `ColumnValue<i32, OrderTable, Param>` is implemented for it
+  --> src/type_rules/write.rs
+   |
+   | impl<V, S> ColumnValue<V, S> for Expr<V, S> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `OrderTable`, found `UserTable`
+note: required by a bound in `mizzle::DoUpdate::<T>::set`
+  --> src/on_conflict.rs
+   |
+   |     pub fn set<V, K: Settable>(
+   |            --- required by a bound in this associated function
+...
+   |         value: impl ColumnValue<V, T>,
+   |                     ^^^^^^^^^^^^^^^^^ required by this bound in `DoUpdate::<T>::set`

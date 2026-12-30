@@ -1,0 +1,51 @@
+error[E0277]: `i32` cannot be read from a row
+ --> tests/compile_fail/execute_rows_of_a_bare_value.rs:6:55
+  |
+6 |     let _ = db.execute(sql!("select 1 as id")).rows::<i32>().await;
+  |                                                ----   ^^^ expected a tuple of values or a struct with `#[derive(Table)]`
+  |                                                |
+  |                                                required by a bound introduced by this call
+  |
+  = help: the trait `FromRow` is not implemented for `i32`
+  = note: for a single column, write a tuple of one value: `(i32,)`
+  = help: the following other types implement trait `FromRow`:
+            (A, B)
+            (A, B, C)
+            (A, B, C, D)
+            (A, B, C, D, E)
+            (A, B, C, D, E, F)
+            (A, B, C, D, E, F, G)
+            (A, B, C, D, E, F, G, H)
+            (A, B, C, D, E, F, G, H, I)
+          and $N others
+note: required by a bound in `Execute::<D>::rows`
+ --> src/execute.rs
+  |
+  |     pub fn rows<R: FromRow + Send>(self) -> ExecuteRows<R, D> {
+  |                    ^^^^^^^ required by this bound in `Execute::<D>::rows`
+help: use a unary tuple instead
+  |
+6 |     let _ = (db.execute(sql!("select 1 as id")),).rows::<i32>().await;
+  |             +                                  ++
+
+error[E0277]: `ExecuteRows<i32, &D>` is not a future
+ --> tests/compile_fail/execute_rows_of_a_bare_value.rs:6:62
+  |
+6 |     let _ = db.execute(sql!("select 1 as id")).rows::<i32>().await;
+  |                                                              ^^^^^ `ExecuteRows<i32, &D>` is not a future
+  |
+  = help: the trait `IntoFuture` is not implemented for `ExecuteRows<i32, &D>`
+  = note: ExecuteRows<i32, &D> must be a future or must implement `IntoFuture` to be awaited
+help: the trait `IntoFuture` is implemented for `ExecuteRows<R, &D>`
+ --> src/execute.rs
+  |
+  | / impl<'a, R, D> IntoFuture for ExecuteRows<R, &'a D>
+  | | where
+  | |     R: FromRow + Send + 'a,
+  | |     D: Session,
+  | |_______________^
+help: remove the `.await`
+  |
+6 -     let _ = db.execute(sql!("select 1 as id")).rows::<i32>().await;
+6 +     let _ = db.execute(sql!("select 1 as id")).rows::<i32>();
+  |

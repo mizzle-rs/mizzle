@@ -1,0 +1,17 @@
+[package]
+name = "tls"
+description = "Connects over TLS with rustls and checks the certificate of the server."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+mizzle.workspace = true
+mizzle-postgres.workspace = true
+rustls.workspace = true
+tokio = { workspace = true, features = ["macros", "rt"] }
+tokio-postgres-rustls.workspace = true
+
+[lints]
+workspace = true

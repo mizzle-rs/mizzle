@@ -1,0 +1,47 @@
+error[E0308]: mismatched types
+  --> tests/compile_fail/lateral_join_of_a_view.rs:21:28
+   |
+21 |         .left_join_lateral(new_yorkers, sql!("true"));
+   |          ----------------- ^^^^^^^^^^^ expected `Subquery<_, _>`, found `NewYorkerTable`
+   |          |
+   |          arguments to this method are incorrect
+   |
+   = note: expected struct `Subquery<_, _>`
+              found struct `NewYorkerTable`
+note: method defined here
+  --> src/lateral_join.rs
+   |
+   |     pub fn left_join_lateral<B: Table, O, I>(
+   |            ^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+  --> tests/compile_fail/lateral_join_of_a_view.rs:24:29
+   |
+24 |         .inner_join_lateral(new_yorkers, sql!("true"));
+   |          ------------------ ^^^^^^^^^^^ expected `Subquery<_, _>`, found `NewYorkerTable`
+   |          |
+   |          arguments to this method are incorrect
+   |
+   = note: expected struct `Subquery<_, _>`
+              found struct `NewYorkerTable`
+note: method defined here
+  --> src/lateral_join.rs
+   |
+   |     pub fn inner_join_lateral<B: Table, O, I>(
+   |            ^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+  --> tests/compile_fail/lateral_join_of_a_view.rs:25:55
+   |
+25 |     let _ = select(()).from(users).cross_join_lateral(new_yorkers);
+   |                                    ------------------ ^^^^^^^^^^^ expected `Subquery<_, _>`, found `NewYorkerTable`
+   |                                    |
+   |                                    arguments to this method are incorrect
+   |
+   = note: expected struct `Subquery<_, _>`
+              found struct `NewYorkerTable`
+note: method defined here
+  --> src/lateral_join.rs
+   |
+   |     pub fn cross_join_lateral<B: Table, O, I>(
+   |            ^^^^^^^^^^^^^^^^^^

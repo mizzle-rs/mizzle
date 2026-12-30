@@ -1,0 +1,53 @@
+error[E0277]: `(Column<UserTable, String>, Column<OrderTable, i64>)` is not a unique constraint of `UserTable`
+  --> tests/compile_fail/unique_column_of_another_table.rs:19:34
+   |
+19 |     let _ = define(users).unique((users.name, orders.id));
+   |                           ------ ^^^^^^^^^^^^^^^^^^^^^^^ expected columns of `UserTable`, or a `UniqueConstraint` on them
+   |                           |
+   |                           required by a bound introduced by this call
+   |
+   = help: the trait `KeyColumns<UserTable, _>` is not implemented for `(Column<UserTable, String>, Column<OrderTable, i64>)`
+   = note: an expression needs a unique index: `.index(Index::on(sql!(..)).name("..").unique())`
+   = help: the following other types implement trait `KeyColumns<T, V>`:
+             `(Column<T, V0, K0>, Column<T, V1, K1>)` implements `KeyColumns<T, (V0, V1)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>)` implements `KeyColumns<T, (V0, V1, V2)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>)` implements `KeyColumns<T, (V0, V1, V2, V3)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>, Column<T, V7, K7>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6, V7)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>, Column<T, V7, K7>, Column<T, V8, K8>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6, V7, V8)>`
+           and $N others
+   = note: required for `(Column<UserTable, String>, Column<OrderTable, i64>)` to implement `IntoUniqueConstraint<UserTable, OnlyKeys<_>>`
+note: required by a bound in `TableDefinition::<T>::unique`
+  --> src/schema.rs
+   |
+   |     pub fn unique<Form>(mut self, constraint: impl IntoUniqueConstraint<T, Form>) -> Self {
+   |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `TableDefinition::<T>::unique`
+
+error[E0277]: `Expr<String, _>` is not a unique constraint of `UserTable`
+  --> tests/compile_fail/unique_column_of_another_table.rs:20:34
+   |
+20 |     let _ = define(users).unique(sql!(String, "lower({})", users.name));
+   |                           ------ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected columns of `UserTable`, or a `UniqueConstraint` on them
+   |                           |
+   |                           required by a bound introduced by this call
+   |
+   = help: the trait `KeyColumns<UserTable, _>` is not implemented for `Expr<String, _>`
+   = note: an expression needs a unique index: `.index(Index::on(sql!(..)).name("..").unique())`
+   = help: the following other types implement trait `KeyColumns<T, V>`:
+             `(Column<T, V0, K0>, Column<T, V1, K1>)` implements `KeyColumns<T, (V0, V1)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>)` implements `KeyColumns<T, (V0, V1, V2)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>)` implements `KeyColumns<T, (V0, V1, V2, V3)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>, Column<T, V7, K7>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6, V7)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>, Column<T, V7, K7>, Column<T, V8, K8>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6, V7, V8)>`
+           and $N others
+   = note: required for `Expr<String, _>` to implement `IntoUniqueConstraint<UserTable, OnlyKeys<_>>`
+note: required by a bound in `TableDefinition::<T>::unique`
+  --> src/schema.rs
+   |
+   |     pub fn unique<Form>(mut self, constraint: impl IntoUniqueConstraint<T, Form>) -> Self {
+   |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `TableDefinition::<T>::unique`

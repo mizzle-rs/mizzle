@@ -1,0 +1,62 @@
+error[E0277]: `NewYorkerTable` is not a table that a query can write
+  --> tests/compile_fail/write_to_a_view.rs:11:20
+   |
+11 |     let _ = insert(new_yorkers);
+   |             ------ ^^^^^^^^^^^ expected a table
+   |             |
+   |             required by a bound introduced by this call
+   |
+help: the trait `StoredTable` is not implemented for `NewYorkerTable`
+  --> tests/compile_fail/write_to_a_view.rs:4:10
+   |
+ 4 | #[derive(Table)]
+   |          ^^^^^
+   = note: a struct with `#[table(view)]` or `#[table(subquery)]` can only be read
+note: required by a bound in `mizzle::insert`
+  --> src/insert.rs
+   |
+   | pub fn insert<T: StoredTable>(table: T) -> InsertBuilder<T> {
+   |                  ^^^^^^^^^^^ required by this bound in `insert`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `NewYorkerTable` is not a table that a query can write
+  --> tests/compile_fail/write_to_a_view.rs:12:20
+   |
+12 |     let _ = update(new_yorkers);
+   |             ------ ^^^^^^^^^^^ expected a table
+   |             |
+   |             required by a bound introduced by this call
+   |
+help: the trait `StoredTable` is not implemented for `NewYorkerTable`
+  --> tests/compile_fail/write_to_a_view.rs:4:10
+   |
+ 4 | #[derive(Table)]
+   |          ^^^^^
+   = note: a struct with `#[table(view)]` or `#[table(subquery)]` can only be read
+note: required by a bound in `mizzle::update`
+  --> src/update.rs
+   |
+   | pub fn update<T: StoredTable>(table: T) -> UpdateBuilder<T> {
+   |                  ^^^^^^^^^^^ required by this bound in `update`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `NewYorkerTable` is not a table that a query can write
+  --> tests/compile_fail/write_to_a_view.rs:13:20
+   |
+13 |     let _ = delete(new_yorkers);
+   |             ------ ^^^^^^^^^^^ expected a table
+   |             |
+   |             required by a bound introduced by this call
+   |
+help: the trait `StoredTable` is not implemented for `NewYorkerTable`
+  --> tests/compile_fail/write_to_a_view.rs:4:10
+   |
+ 4 | #[derive(Table)]
+   |          ^^^^^
+   = note: a struct with `#[table(view)]` or `#[table(subquery)]` can only be read
+note: required by a bound in `mizzle::delete`
+  --> src/delete.rs
+   |
+   | pub fn delete<T: StoredTable>(table: T) -> Delete<T> {
+   |                  ^^^^^^^^^^^ required by this bound in `delete`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

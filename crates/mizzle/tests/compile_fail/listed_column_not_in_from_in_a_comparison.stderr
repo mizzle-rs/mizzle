@@ -1,0 +1,35 @@
+error[E0277]: table `CityTable` is not in this query's FROM clause
+  --> tests/compile_fail/listed_column_not_in_from_in_a_comparison.rs:18:58
+   |
+18 |     let _ = select(()).from(cities).where_(eq(cities.id, user_ids));
+   |                                            --            ^^^^^^^^ this column's table is not in FROM
+   |                                            |
+   |                                            required by a bound introduced by this call
+   |
+help: the trait `InScope<UserTable, _>` is not implemented for `CityTable`
+  --> tests/compile_fail/listed_column_not_in_from_in_a_comparison.rs:10:10
+   |
+10 | #[derive(Table)]
+   |          ^^^^^
+   = note: the query selects from `UserTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: the trait `Operand<V, S, (I, J)>` is implemented for `mizzle::Select<Q, D, C>`
+  --> src/type_rules/operand.rs
+   |
+   | / impl<Q, D, C, V, S, I, J> Operand<V, S, (I, J)> for Select<Q, D, C>
+   | | where
+   | |     Q: FromSet,
+   | |     Q::Outer: OuterTables<S, I>,
+   | |     C: ListInScope<Q, J, Rows: ComparableRows<V>>,
+   | |__________________________________________________^
+   = note: required for `Column<CityTable, i64>` to implement `SelectedField<UserTable, _>`
+   = note: required for `mizzle::Select<UserTable, (), (Column<CityTable, i64>,)>` to implement `Operand<i64, _, ((), Listed<(_,)>)>`
+note: required by a bound in `mizzle::eq`
+  --> src/conditions.rs
+   |
+   | pub fn eq<V, S, I, J>(
+   |        -- required by a bound in this function
+   |     left: impl ColumnOrExpr<V, S, I>,
+   |     right: impl Operand<V, S, J>,
+   |                 ^^^^^^^^^^^^^^^^ required by this bound in `eq`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

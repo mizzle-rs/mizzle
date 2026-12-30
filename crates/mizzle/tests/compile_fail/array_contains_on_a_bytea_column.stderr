@@ -1,0 +1,35 @@
+error[E0277]: a `Vec<u8>` column is not an array
+  --> tests/compile_fail/array_contains_on_a_bytea_column.rs:14:17
+   |
+14 |         .where_(array_contains(files.content, [1_u8]));
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `array_contains`, `array_contained` and `array_overlaps` need an array column
+   |
+   = help: the trait `mizzle::type_rules::Array` is not implemented for `Vec<u8>`
+   = note: for a type of your own stored as an array, implement `mizzle::type_rules::Array`
+
+error[E0277]: `u8` cannot be a query parameter
+  --> tests/compile_fail/array_contains_on_a_bytea_column.rs:14:47
+   |
+14 |         .where_(array_contains(files.content, [1_u8]));
+   |                 --------------                ^^^^^^ `u8` does not implement `IntoValue`
+   |                 |
+   |                 required by a bound introduced by this call
+   |
+   = help: the trait `IntoValue` is not implemented for `u8`
+   = note: derive or implement `mizzle::IntoValue` for `u8` to say which `Value` it becomes
+   = help: the following other types implement trait `IntoValue`:
+             f32
+             f64
+             i16
+             i32
+             i64
+   = note: required for `u8` to implement `ArrayElement<u8>`
+   = note: required for `ListedValues<[u8; 1]>` to implement `ArrayOperand<u8, _, Param>`
+note: required by a bound in `mizzle::array_contains`
+  --> src/array_conditions.rs
+   |
+   | pub fn array_contains<V: Array, S, I, J>(
+   |        -------------- required by a bound in this function
+   |     left: impl ColumnOrExpr<V, S, I>,
+   |     values: impl RightSide<Kind: ArrayOperand<V::Element, S, J>>,
+   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `array_contains`

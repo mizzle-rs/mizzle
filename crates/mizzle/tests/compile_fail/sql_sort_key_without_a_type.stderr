@@ -1,0 +1,5 @@
+error[E0282]: type annotations needed
+  --> tests/compile_fail/sql_sort_key_without_a_type.rs:11:37
+   |
+11 |     let _ = select(()).from(orders).order_by(sql!("abs({})", orders.id));
+   |                                     ^^^^^^^^ cannot infer type for type parameter `V`

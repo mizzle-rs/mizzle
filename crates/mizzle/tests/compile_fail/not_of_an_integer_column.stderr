@@ -1,0 +1,20 @@
+error[E0277]: expected a column or an expression of type `bool`, found `Column<UserTable, i32>`
+  --> tests/compile_fail/not_of_an_integer_column.rs:10:47
+   |
+10 |     let _ = select(()).from(users).where_(not(users.id));
+   |                                           --- ^^^^^^^^ not a column or an expression of this type
+   |                                           |
+   |                                           required by a bound introduced by this call
+   |
+help: the trait `ColumnOrExpr<bool, _, _>` is not implemented for `Column<UserTable, i32>`
+      but trait `ColumnOrExpr<i32, _, _>` is implemented for it
+  --> src/type_rules/operand.rs
+   |
+   | impl<T: Table + InScope<S, I>, V, K, S, I> ColumnOrExpr<V, S, I> for Column<T, V, K> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `i32`, found `bool`
+note: required by a bound in `mizzle::not`
+  --> src/conditions.rs
+   |
+   | pub fn not<S, I>(condition: impl ColumnOrExpr<bool, S, I>) -> Condition<S> {
+   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `not`

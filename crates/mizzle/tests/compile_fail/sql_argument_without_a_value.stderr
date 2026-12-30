@@ -1,0 +1,22 @@
+error[E0277]: `u64` cannot be an argument of `sql!`
+  --> tests/compile_fail/sql_argument_without_a_value.rs:11:69
+   |
+11 |     let _ = select(()).from(users).where_(sql!("{} = {}", users.id, 5_u64));
+   |                                           --------------------------^^^^^-
+   |                                           |                         |
+   |                                           |                         expected a value, a column of a table in FROM, a table, or an `Expr`
+   |                                           required by a bound introduced by this call
+   |
+   = help: the trait `SqlArg<_, _>` is not implemented for `u64`
+   = help: the following other types implement trait `SqlArg<S, I>`:
+             `Column<T, V, K>` implements `SqlArg<S, I>`
+             `CteName<T>` implements `SqlArg<S, Nested>`
+             `Expr<V, S>` implements `SqlArg<S, Nested>`
+             `Identifier` implements `SqlArg<S, Nested>`
+             `Subquery<T, O>` implements `SqlArg<S, Nested>`
+             `mizzle::Placeholder<V>` implements `SqlArg<S, Param>`
+note: required by a bound in `mizzle::__private::Template::<S>::argument`
+  --> src/sql_macro.rs
+   |
+   |     pub fn argument<I>(mut self, argument: impl SqlArg<S, I>) -> Self {
+   |                                                 ^^^^^^^^^^^^ required by this bound in `Template::<S>::argument`

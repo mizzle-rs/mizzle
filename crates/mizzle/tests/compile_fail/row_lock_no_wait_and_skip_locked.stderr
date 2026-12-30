@@ -1,0 +1,7 @@
+error[E0599]: no method named `skip_locked` found for struct `mizzle::RowLock<_, NeverWaits>` in the current scope
+  --> tests/compile_fail/row_lock_no_wait_and_skip_locked.rs:14:52
+   |
+14 |         .for_(RowLock::share().of(users).no_wait().skip_locked());
+   |                                                    ^^^^^^^^^^^ method not found in `mizzle::RowLock<_, NeverWaits>`
+   |
+   = note: the method was found for `mizzle::RowLock<S>`

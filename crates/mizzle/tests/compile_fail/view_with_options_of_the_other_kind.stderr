@@ -1,0 +1,33 @@
+error[E0308]: mismatched types
+  --> tests/compile_fail/view_with_options_of_the_other_kind.rs:18:49
+   |
+18 |     let _ = View::new(same_users, query()).with(StorageParameters::default());
+   |                                            ---- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `ViewOptions`, found `StorageParameters`
+   |                                            |
+   |                                            arguments to this method are incorrect
+   |
+note: method defined here
+  --> src/schema/view.rs
+   |
+   |     pub fn with(mut self, options: ViewOptions) -> Self {
+   |            ^^^^
+
+error[E0599]: no method named `with_no_data` found for struct `View` in the current scope
+  --> tests/compile_fail/view_with_options_of_the_other_kind.rs:19:44
+   |
+19 |     let _ = View::new(same_users, query()).with_no_data();
+   |                                            ^^^^^^^^^^^^ method not found in `View`
+
+error[E0308]: mismatched types
+  --> tests/compile_fail/view_with_options_of_the_other_kind.rs:20:61
+   |
+20 |     let _ = MaterializedView::new(same_users, query()).with(ViewOptions::default());
+   |                                                        ---- ^^^^^^^^^^^^^^^^^^^^^^ expected `StorageParameters`, found `ViewOptions`
+   |                                                        |
+   |                                                        arguments to this method are incorrect
+   |
+note: method defined here
+  --> src/schema/view.rs
+   |
+   |     pub fn with(mut self, parameters: StorageParameters) -> Self {
+   |            ^^^^

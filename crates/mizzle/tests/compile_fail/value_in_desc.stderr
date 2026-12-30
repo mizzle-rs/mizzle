@@ -1,0 +1,27 @@
+error[E0277]: cannot sort by `&str`
+  --> tests/compile_fail/value_in_desc.rs:11:51
+   |
+11 |     let _ = select(()).from(orders).order_by(desc("id"));
+   |                                              ---- ^^^^ expected a column, a `sql!` expression, or the name of one
+   |                                              |
+   |                                              required by a bound introduced by this call
+   |
+   = help: the trait `SortOperand<_, _, _>` is not implemented for `&str`
+help: the following other types implement trait `SortOperand<V, S, I>`
+  --> src/order_by.rs
+   |
+   | impl<T: Table + InScope<S, I>, V, K, S, I> SortOperand<V, S, I> for Column<T, V, K> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Column<T, V, K>` implements `SortOperand<V, S, I>`
+...
+   | impl<V, S> SortOperand<V, S, Nested> for Expr<V, S> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Expr<V, S>` implements `SortOperand<V, S, Nested>`
+   |
+  ::: src/column_alias.rs
+   |
+   | impl<F: ColumnOrExpr<V, S, I>, V, S, I> SortOperand<V, S, I> for Aliased<F> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Aliased<F>` implements `SortOperand<V, S, I>`
+note: required by a bound in `mizzle::desc`
+  --> src/order_by.rs
+   |
+   | pub fn desc<V, S, I>(key: impl SortOperand<V, S, I>) -> OrderBy<S> {
+   |                                ^^^^^^^^^^^^^^^^^^^^ required by this bound in `desc`

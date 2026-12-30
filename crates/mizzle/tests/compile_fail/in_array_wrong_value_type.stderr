@@ -1,0 +1,24 @@
+error[E0277]: cannot compare `i64` with `&str`
+  --> tests/compile_fail/in_array_wrong_value_type.rs:14:37
+   |
+14 |         .where_(in_array(orders.id, ["placed", "paid"]));
+   |                 --------            ^^^^^^^^^^^^^^^^^^ expected a `i64` value, or a `i64` column of a table in FROM
+   |                 |
+   |                 required by a bound introduced by this call
+   |
+help: the trait `Operand<i64, _, _>` is not implemented for `&str`
+      but trait `Operand<String, _, Param>` is implemented for it
+  --> src/type_rules/operand.rs
+   |
+   | impl<S> Operand<String, S, Param> for &str {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `String`, found `i64`
+   = note: required for `ListedValues<[&str; 2]>` to implement `InArrayList<i64, _, _>`
+note: required by a bound in `mizzle::in_array`
+  --> src/conditions.rs
+   |
+   | pub fn in_array<V, S, I, J>(
+   |        -------- required by a bound in this function
+   |     left: impl ColumnOrExpr<V, S, I>,
+   |     values: impl RightSide<Kind: InArrayList<V, S, J>>,
+   |                                  ^^^^^^^^^^^^^^^^^^^^ required by this bound in `in_array`

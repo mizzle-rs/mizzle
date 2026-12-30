@@ -1,0 +1,27 @@
+error[E0277]: table `CityTable` is not in this query's FROM clause
+  --> tests/compile_fail/listed_column_not_in_from_in_exists.rs:18:51
+   |
+18 |     let _ = select(()).from(cities).where_(exists(user_ids));
+   |                                            ------ ^^^^^^^^ this column's table is not in FROM
+   |                                            |
+   |                                            required by a bound introduced by this call
+   |
+   = note: the query selects from `UserTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: the trait `ListInScope<UserTable, _>` is not implemented for `(Column<CityTable, i64>,)`
+      but trait `ListInScope<UserTable, ()>` is implemented for `()`
+  --> src/type_rules/column_list.rs
+   |
+   | impl<S: FromSet> ListInScope<S, ()> for () {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Column<CityTable, i64>` to implement `SelectedField<UserTable, _>`
+   = note: required for `(Column<CityTable, i64>,)` to implement `Selection<UserTable, (_,)>`
+   = note: required for `(Column<CityTable, i64>,)` to implement `ListInScope<UserTable, Listed<(_,)>>`
+note: required by a bound in `mizzle::exists`
+  --> src/exists.rs
+   |
+   | pub fn exists<S, Q, D, C, I, J>(subquery: Select<Q, D, C>) -> Condition<S>
+   |        ------ required by a bound in this function
+...
+   |     C: ListInScope<Q, J>,
+   |        ^^^^^^^^^^^^^^^^^ required by this bound in `exists`

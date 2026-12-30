@@ -1,0 +1,34 @@
+error[E0277]: table `CityTable` is not in this query's FROM clause
+  --> tests/compile_fail/update_set_column_not_in_from.rs:19:46
+   |
+19 |     let _ = update(users).set(users.city_id, cities.id);
+   |                           ---                ^^^^^^^^^ this column's table is not in FROM
+   |                           |
+   |                           required by a bound introduced by this call
+   |
+help: the trait `InScope<UserTable, _>` is not implemented for `CityTable`
+  --> tests/compile_fail/update_set_column_not_in_from.rs:11:10
+   |
+11 | #[derive(Table)]
+   |          ^^^^^
+   = note: the query selects from `UserTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: `Column<T, V, K>` implements trait `ColumnValue<V, S, I>`
+  --> src/type_rules/write.rs
+   |
+   |   impl<T: Table + InScope<S, I>, V, K, S, I> ColumnValue<V, S, Copied<I>> for Column<T, V, K> {
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `ColumnValue<V, S, mizzle::type_rules::Copied<I>>`
+...
+   | / impl<T: Table + InScope<S, I>, V, K, S, I> ColumnValue<Option<V>, S, Copied<I>>
+   | |     for Column<T, V, K>
+   | |_______________________^ `ColumnValue<Option<V>, S, mizzle::type_rules::Copied<I>>`
+   = note: required for `Column<CityTable, i32>` to implement `ColumnValue<i32, UserTable, mizzle::type_rules::Copied<_>>`
+note: required by a bound in `UpdateBuilder::<T, D>::set`
+  --> src/update.rs
+   |
+   |     pub fn set<V, K: Settable, I>(
+   |            --- required by a bound in this associated function
+...
+   |         value: impl ColumnValue<V, T, I>,
+   |                     ^^^^^^^^^^^^^^^^^^^^ required by this bound in `UpdateBuilder::<T, D>::set`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,53 @@
+error[E0277]: cannot compare `String` with `&String`
+  --> tests/compile_fail/reference_to_a_string.rs:11:58
+   |
+11 |     let _ = select(()).from(users).where_(eq(users.name, &name));
+   |                                           --             ^^^^^ expected a `String` value, or a `String` column of a table in FROM
+   |                                           |
+   |                                           required by a bound introduced by this call
+   |
+   = help: the trait `Operand<String, _, _>` is not implemented for `&String`
+note: required by a bound in `mizzle::eq`
+  --> src/conditions.rs
+   |
+   | pub fn eq<V, S, I, J>(
+   |        -- required by a bound in this function
+   |     left: impl ColumnOrExpr<V, S, I>,
+   |     right: impl Operand<V, S, J>,
+   |                 ^^^^^^^^^^^^^^^^ required by this bound in `eq`
+help: consider dereferencing here
+   |
+11 |     let _ = select(()).from(users).where_(eq(users.name, &*name));
+   |                                                           +
+help: consider removing the leading `&`-reference
+   |
+11 -     let _ = select(()).from(users).where_(eq(users.name, &name));
+11 +     let _ = select(()).from(users).where_(eq(users.name, name));
+   |
+
+error[E0277]: a `String` column cannot be set to `&String`
+  --> tests/compile_fail/reference_to_a_string.rs:12:43
+   |
+12 |     let _ = update(users).set(users.name, &name);
+   |                           ---             ^^^^^ expected a `String` value or expression
+   |                           |
+   |                           required by a bound introduced by this call
+   |
+   = help: the trait `ColumnValue<String, UserTable, _>` is not implemented for `&String`
+note: required by a bound in `UpdateBuilder::<T, D>::set`
+  --> src/update.rs
+   |
+   |     pub fn set<V, K: Settable, I>(
+   |            --- required by a bound in this associated function
+...
+   |         value: impl ColumnValue<V, T, I>,
+   |                     ^^^^^^^^^^^^^^^^^^^^ required by this bound in `UpdateBuilder::<T, D>::set`
+help: consider dereferencing here
+   |
+12 |     let _ = update(users).set(users.name, &*name);
+   |                                            +
+help: consider removing the leading `&`-reference
+   |
+12 -     let _ = update(users).set(users.name, &name);
+12 +     let _ = update(users).set(users.name, name);
+   |

@@ -1,0 +1,29 @@
+error[E0277]: `mizzle::Select<UserTable, &D>` is not a future
+  --> tests/compile_fail/select_awaited_without_all.rs:11:39
+   |
+11 |     let _ = db.select(()).from(users).await;
+   |                                       ^^^^^ `mizzle::Select<UserTable, &D>` is not a future
+   |
+   = help: the trait `Future` is not implemented for `mizzle::Select<UserTable, &D>`
+   = note: mizzle::Select<UserTable, &D> must be a future or must implement `IntoFuture` to be awaited
+   = note: required for `mizzle::Select<UserTable, &D>` to implement `IntoFuture`
+help: remove the `.await`
+   |
+11 -     let _ = db.select(()).from(users).await;
+11 +     let _ = db.select(()).from(users);
+   |
+
+error[E0277]: `mizzle::Select<UserTable, &D, (Column<UserTable, i64>,)>` is not a future
+  --> tests/compile_fail/select_awaited_without_all.rs:12:48
+   |
+12 |     let _ = db.select((users.id,)).from(users).await;
+   |                                                ^^^^^ `mizzle::Select<UserTable, &D, (Column<UserTable, i64>,)>` is not a future
+   |
+   = help: the trait `Future` is not implemented for `mizzle::Select<UserTable, &D, (Column<UserTable, i64>,)>`
+   = note: mizzle::Select<UserTable, &D, (Column<UserTable, i64>,)> must be a future or must implement `IntoFuture` to be awaited
+   = note: required for `mizzle::Select<UserTable, &D, (Column<UserTable, i64>,)>` to implement `IntoFuture`
+help: remove the `.await`
+   |
+12 -     let _ = db.select((users.id,)).from(users).await;
+12 +     let _ = db.select((users.id,)).from(users);
+   |

@@ -1,0 +1,51 @@
+error[E0277]: `{integer}` cannot be in a column list
+  --> tests/compile_fail/select_a_value.rs:17:31
+   |
+17 |     let _ = select((users.id, 1)).from(users);
+   |             ------            ^ expected a column, a `sql!` expression, a table or a group
+   |             |
+   |             required by a bound introduced by this call
+   |
+   = help: the trait `ListedField` is not implemented for `{integer}`
+   = help: the following other types implement trait `ListedField`:
+             (F0, F1)
+             (F0, F1, F2)
+             (F0, F1, F2, F3)
+             (F0, F1, F2, F3, F4)
+             (F0, F1, F2, F3, F4, F5)
+             (F0, F1, F2, F3, F4, F5, F6)
+             (F0, F1, F2, F3, F4, F5, F6, F7)
+             (F0, F1, F2, F3, F4, F5, F6, F7, F8)
+           and $N others
+   = note: required for `(Column<UserTable, i64>, {integer})` to implement `ColumnList`
+note: required by a bound in `mizzle::select`
+  --> src/select.rs
+   |
+   | pub fn select<C: ColumnList>(columns: C) -> SelectBuilder<(), C> {
+   |                  ^^^^^^^^^^ required by this bound in `select`
+
+error[E0277]: `&str` cannot be in a column list
+  --> tests/compile_fail/select_a_value.rs:18:32
+   |
+18 |     let _ = select((cities.id, "a")).from(cities);
+   |             ------             ^^^ expected a column, a `sql!` expression, a table or a group
+   |             |
+   |             required by a bound introduced by this call
+   |
+   = help: the trait `ListedField` is not implemented for `&str`
+   = help: the following other types implement trait `ListedField`:
+             (F0, F1)
+             (F0, F1, F2)
+             (F0, F1, F2, F3)
+             (F0, F1, F2, F3, F4)
+             (F0, F1, F2, F3, F4, F5)
+             (F0, F1, F2, F3, F4, F5, F6)
+             (F0, F1, F2, F3, F4, F5, F6, F7)
+             (F0, F1, F2, F3, F4, F5, F6, F7, F8)
+           and $N others
+   = note: required for `(Column<CityTable, i64>, &str)` to implement `ColumnList`
+note: required by a bound in `mizzle::select`
+  --> src/select.rs
+   |
+   | pub fn select<C: ColumnList>(columns: C) -> SelectBuilder<(), C> {
+   |                  ^^^^^^^^^^ required by this bound in `select`

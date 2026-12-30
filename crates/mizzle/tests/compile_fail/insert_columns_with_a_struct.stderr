@@ -1,0 +1,24 @@
+error[E0277]: `&User` is not a row of the listed columns `(String,)`, or a list of them
+  --> tests/compile_fail/insert_columns_with_a_struct.rs:18:58
+   |
+18 |     let _ = insert(users).columns((users.class,)).values(&user);
+   |                                                   ------ ^^^^^ expected a tuple with one value for each listed column, or an array or `Vec` of them
+   |                                                   |
+   |                                                   required by a bound introduced by this call
+   |
+   = help: the trait `ListedRows<UserTable, (String,)>` is not implemented for `&User`
+   = help: the following other types implement trait `ListedRows<T, C>`:
+             `(V0, V1)` implements `ListedRows<T, (C0, C1)>`
+             `(V0, V1, V2)` implements `ListedRows<T, (C0, C1, C2)>`
+             `(V0, V1, V2, V3)` implements `ListedRows<T, (C0, C1, C2, C3)>`
+             `(V0, V1, V2, V3, V4)` implements `ListedRows<T, (C0, C1, C2, C3, C4)>`
+             `(V0, V1, V2, V3, V4, V5)` implements `ListedRows<T, (C0, C1, C2, C3, C4, C5)>`
+             `(V0, V1, V2, V3, V4, V5, V6)` implements `ListedRows<T, (C0, C1, C2, C3, C4, C5, C6)>`
+             `(V0, V1, V2, V3, V4, V5, V6, V7)` implements `ListedRows<T, (C0, C1, C2, C3, C4, C5, C6, C7)>`
+             `(V0, V1, V2, V3, V4, V5, V6, V7, V8)` implements `ListedRows<T, (C0, C1, C2, C3, C4, C5, C6, C7, C8)>`
+           and $N others
+note: required by a bound in `mizzle::insert_columns::<impl InsertBuilder<T, D, C, O>>::values`
+  --> src/insert_columns.rs
+   |
+   |     pub fn values<R: ListedRows<T, C>>(self, rows: R) -> Insert<T, D> {
+   |                      ^^^^^^^^^^^^^^^^ required by this bound in `mizzle::insert_columns::<impl InsertBuilder<T, D, C, O>>::values`

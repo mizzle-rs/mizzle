@@ -1,0 +1,24 @@
+error[E0277]: `(Column<OrderTable, i32>,)` is not a tuple of columns of `UserTable`
+  --> tests/compile_fail/insert_columns_of_another_table.rs:17:35
+   |
+17 |     let _ = insert(users).columns((orders.user_id,));
+   |                           ------- ^^^^^^^^^^^^^^^^^ expected a tuple of 1 to 12 columns of the inserted table
+   |                           |
+   |                           required by a bound introduced by this call
+   |
+   = help: the trait `InsertColumns<UserTable, SystemValue>` is not implemented for `(Column<OrderTable, i32>,)`
+   = help: the following other types implement trait `InsertColumns<T, O>`:
+             (Column<T, C0, K0>, Column<T, C1, K1>)
+             (Column<T, C0, K0>, Column<T, C1, K1>, Column<T, C2, K2>)
+             (Column<T, C0, K0>, Column<T, C1, K1>, Column<T, C2, K2>, Column<T, C3, K3>)
+             (Column<T, C0, K0>, Column<T, C1, K1>, Column<T, C2, K2>, Column<T, C3, K3>, Column<T, C4, K4>)
+             (Column<T, C0, K0>, Column<T, C1, K1>, Column<T, C2, K2>, Column<T, C3, K3>, Column<T, C4, K4>, Column<T, C5, K5>)
+             (Column<T, C0, K0>, Column<T, C1, K1>, Column<T, C2, K2>, Column<T, C3, K3>, Column<T, C4, K4>, Column<T, C5, K5>, Column<T, C6, K6>)
+             (Column<T, C0, K0>, Column<T, C1, K1>, Column<T, C2, K2>, Column<T, C3, K3>, Column<T, C4, K4>, Column<T, C5, K5>, Column<T, C6, K6>, Column<T, C7, K7>)
+             (Column<T, C0, K0>, Column<T, C1, K1>, Column<T, C2, K2>, Column<T, C3, K3>, Column<T, C4, K4>, Column<T, C5, K5>, Column<T, C6, K6>, Column<T, C7, K7>, Column<T, C8, K8>)
+           and $N others
+note: required by a bound in `mizzle::insert_columns::<impl InsertBuilder<T, D, WholeRows, O>>::columns`
+  --> src/insert_columns.rs
+   |
+   |     pub fn columns<C: InsertColumns<T, O>>(self, columns: C) -> InsertBuilder<T, D, C::Values, O> {
+   |                       ^^^^^^^^^^^^^^^^^^^ required by this bound in `mizzle::insert_columns::<impl InsertBuilder<T, D, WholeRows, O>>::columns`

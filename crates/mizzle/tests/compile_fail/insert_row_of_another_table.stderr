@@ -1,0 +1,21 @@
+error[E0277]: `Order` is not a row of table `UserTable`, or a list of them
+  --> tests/compile_fail/insert_row_of_another_table.rs:18:34
+   |
+18 |     let _ = insert(users).values(&order);
+   |                           ------ ^^^^^^ expected the table's struct or a `PartialRow`, or a slice, array or `Vec` of them
+   |                           |
+   |                           required by a bound introduced by this call
+   |
+help: the trait `ToRows<UserTable>` is not implemented for `Order`
+      but trait `ToRows<OrderTable<_>>` is implemented for it
+  --> tests/compile_fail/insert_row_of_another_table.rs:10:10
+   |
+10 | #[derive(Table)]
+   |          ^^^^^
+   = help: for that trait implementation, expected `OrderTable<_>`, found `UserTable`
+note: required by a bound in `InsertBuilder::<T, D, WholeRows, O>::values`
+  --> src/insert.rs
+   |
+   |     pub fn values<R: ToRows<T> + ?Sized>(mut self, rows: &R) -> Insert<T, D> {
+   |                      ^^^^^^^^^ required by this bound in `InsertBuilder::<T, D, WholeRows, O>::values`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

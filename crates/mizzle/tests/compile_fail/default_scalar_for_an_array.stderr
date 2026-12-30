@@ -1,0 +1,13 @@
+error[E0277]: a `Vec<i32>` column cannot be set to `{integer}`
+ --> tests/compile_fail/default_scalar_for_an_array.rs:7:24
+  |
+7 |     #[column(default = 1)]
+  |                        ^ expected a `Vec<i32>` value or expression
+  |
+  = help: the trait `ColumnValue<Vec<i32>, ()>` is not implemented for `{integer}`
+  = help: the following other types implement trait `ColumnValue<V, S, I>`:
+            `&str` implements `ColumnValue<String, S>`
+            `Column<T, V, K>` implements `ColumnValue<Option<V>, S, mizzle::type_rules::Copied<I>>`
+            `Column<T, V, K>` implements `ColumnValue<V, S, mizzle::type_rules::Copied<I>>`
+            `Expr<V, S>` implements `ColumnValue<V, S>`
+            `mizzle::Placeholder<V>` implements `ColumnValue<V, S>`

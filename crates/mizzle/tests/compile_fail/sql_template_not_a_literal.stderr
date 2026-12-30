@@ -1,0 +1,7 @@
+error: `sql!` takes a string literal, then one argument per `{}`: `sql!("length({}) > {}", users.name, 3)`, or `sql!(i32, "length({})", users.name)` to name the type. A runtime string can be an argument, never the template.
+  --> tests/compile_fail/sql_template_not_a_literal.rs:12:43
+   |
+12 |     let _ = select(()).from(users).where_(sql!(template));
+   |                                           ^^^^^^^^^^^^^^
+   |
+   = note: this error originates in the macro `sql` (in Nightly builds, run with -Z macro-backtrace for more info)

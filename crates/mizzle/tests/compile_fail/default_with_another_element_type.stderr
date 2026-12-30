@@ -1,0 +1,16 @@
+error[E0277]: a `Vec<Letter>` column cannot be set to `Vec<&str>`
+  --> tests/compile_fail/default_with_another_element_type.rs:14:24
+   |
+14 |     #[column(default = vec!["c"])]
+   |                        ---^^^^^^
+   |                        |
+   |                        expected a `Vec<Letter>` value or expression
+   |                        required by a bound introduced by this call
+   |
+   = help: the trait `ColumnValue<Vec<Letter>, ()>` is not implemented for `Vec<&str>`
+   = help: the following other types implement trait `ColumnValue<V, S, I>`:
+             `&str` implements `ColumnValue<String, S>`
+             `Column<T, V, K>` implements `ColumnValue<Option<V>, S, mizzle::type_rules::Copied<I>>`
+             `Column<T, V, K>` implements `ColumnValue<V, S, mizzle::type_rules::Copied<I>>`
+             `Expr<V, S>` implements `ColumnValue<V, S>`
+             `mizzle::Placeholder<V>` implements `ColumnValue<V, S>`

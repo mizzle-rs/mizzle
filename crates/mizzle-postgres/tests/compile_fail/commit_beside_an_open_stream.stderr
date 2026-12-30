@@ -1,0 +1,13 @@
+error[E0505]: cannot move out of `tx` because it is borrowed
+  --> tests/compile_fail/commit_beside_an_open_stream.rs:15:5
+   |
+12 |     let tx = db.begin().await?;
+   |         -- binding `tx` declared here
+13 |     let mut rows = tx.select(()).from(users).stream().await?;
+   |                    -- borrow of `tx` occurs here
+14 |     rows.try_next().await?;
+15 |     tx.commit().await?;
+   |     ^^ move out of `tx` occurs here
+16 |     Ok(())
+17 | }
+   | - borrow might be used here, when `rows` is dropped and runs the destructor for type `mizzle::RowStream<'_, User, mizzle_postgres::Error>`

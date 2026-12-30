@@ -1,0 +1,12 @@
+error[E0277]: a `Option<String>` column cannot be set to `String`
+  --> tests/compile_fail/on_update_fn_not_an_option.rs:11:29
+   |
+11 |     #[column(on_update_fn = editor)]
+   |                             ^^^^^^ expected a `Option<String>` value or expression
+   |
+help: the trait `ColumnValue<Option<String>, DocumentTable, Param>` is not implemented for `String`
+      but trait `ColumnValue<String, DocumentTable, Param>` is implemented for `&str`
+  --> src/type_rules/write.rs
+   |
+   | impl<S> ColumnValue<String, S> for &str {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

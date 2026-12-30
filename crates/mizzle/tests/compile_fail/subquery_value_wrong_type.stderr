@@ -1,0 +1,30 @@
+error[E0277]: cannot compare `i32` with a subquery that returns `(String,)`
+  --> tests/compile_fail/subquery_value_wrong_type.rs:19:63
+   |
+19 |     let _ = select(()).from(posts).where_(eq(posts.author_id, names));
+   |                                           --                  ^^^^^ expected a subquery that lists one `i32` column
+   |                                           |
+   |                                           required by a bound introduced by this call
+   |
+   = help: the trait `ComparableRows<i32>` is not implemented for `(String,)`
+   = note: a subquery lists its column first: `select((column,)).from(table)`
+help: the following other types implement trait `ComparableRows<V>`
+  --> src/type_rules/operand.rs
+   |
+   | impl<V> ComparableRows<V> for (V,) {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(V,)` implements `ComparableRows<V>`
+   |
+   | impl<V> ComparableRows<V> for (Option<V>,) {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(Option<V>,)` implements `ComparableRows<V>`
+   |
+   | impl<V> ComparableRows<Option<V>> for (V,) {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(V,)` implements `ComparableRows<Option<V>>`
+   = note: required for `mizzle::Select<UserTable, (), (Column<UserTable, String>,)>` to implement `Operand<i32, _, ((), Listed<(At<0>,)>)>`
+note: required by a bound in `mizzle::eq`
+  --> src/conditions.rs
+   |
+   | pub fn eq<V, S, I, J>(
+   |        -- required by a bound in this function
+   |     left: impl ColumnOrExpr<V, S, I>,
+   |     right: impl Operand<V, S, J>,
+   |                 ^^^^^^^^^^^^^^^^ required by this bound in `eq`

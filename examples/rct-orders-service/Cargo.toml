@@ -1,0 +1,25 @@
+[package]
+name = "rct-orders-service"
+description = "An rct-shaped service crate: the Postgres adapter, the schema and its migrations."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+async-trait.workspace = true
+mizzle.workspace = true
+mizzle-postgres.workspace = true
+rct-orders = { path = "../rct-orders" }
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+# The kit writes and checks the migrations. The service itself runs without it.
+[dev-dependencies]
+mizzle-kit.workspace = true
+jiff.workspace = true
+# For the doctests of the README.
+mizzle = { workspace = true, features = ["jiff", "uuid"] }
+uuid.workspace = true
+
+[lints]
+workspace = true

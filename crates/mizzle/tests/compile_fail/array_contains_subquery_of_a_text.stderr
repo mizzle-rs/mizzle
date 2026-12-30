@@ -1,0 +1,29 @@
+error[E0277]: a `String` column is not an array
+  --> tests/compile_fail/array_contains_subquery_of_a_text.rs:15:44
+   |
+15 |         .where_(array_contains(posts.tags, titles));
+   |                 --------------             ^^^^^^ `array_contains`, `array_contained` and `array_overlaps` need an array column
+   |                 |
+   |                 required by a bound introduced by this call
+   |
+   = help: the trait `mizzle::type_rules::Array` is not implemented for `String`
+   = note: for a type of your own stored as an array, implement `mizzle::type_rules::Array`
+help: the trait `ArrayOperand<E, S, (I, J)>` is implemented for `mizzle::Select<Q, D, C>`
+  --> src/type_rules/list_operand.rs
+   |
+   | / impl<Q, D, C, E, S, I, J> ArrayOperand<E, S, (I, J)> for Select<Q, D, C>
+   | | where
+   | |     Q: FromSet,
+   | |     Q::Outer: OuterTables<S, I>,
+   | |     C: ListInScope<Q, J, Rows: OneArrayColumn<E>>,
+   | |__________________________________________________^
+   = note: required for `(String,)` to implement `OneArrayColumn<String>`
+   = note: required for `mizzle::Select<PostTable, (), (Column<PostTable, String>,)>` to implement `ArrayOperand<String, _, ((), Listed<(At<0>,)>)>`
+note: required by a bound in `mizzle::array_contains`
+  --> src/array_conditions.rs
+   |
+   | pub fn array_contains<V: Array, S, I, J>(
+   |        -------------- required by a bound in this function
+   |     left: impl ColumnOrExpr<V, S, I>,
+   |     values: impl RightSide<Kind: ArrayOperand<V::Element, S, J>>,
+   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `array_contains`

@@ -1,0 +1,23 @@
+error[E0277]: `set` cannot write this column: Postgres generates its value (`GeneratedIdentity`)
+  --> tests/compile_fail/partial_row_identity_column.rs:15:51
+   |
+15 |     let _ = PartialRow::new(identity_columns).set(identity_columns.always_as_identity, 2);
+   |                                               --- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this column is generated
+   |                                               |
+   |                                               required by a bound introduced by this call
+   |
+   = help: the trait `Settable` is not implemented for `GeneratedIdentity`
+   = note: an insert can write a `generated always as identity` column: `insert(table).overriding_system_value().columns((table.id,)).values((1,))`
+help: the following other types implement trait `Settable`
+  --> src/type_rules/write.rs
+   |
+   | impl Settable for Writable {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^ `Writable`
+   |
+   | impl Settable for WritableWithDefault {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `WritableWithDefault`
+note: required by a bound in `mizzle::PartialRow::<T>::set`
+  --> src/partial_row.rs
+   |
+   |     pub fn set<V, K: Settable>(
+   |                      ^^^^^^^^ required by this bound in `PartialRow::<T>::set`

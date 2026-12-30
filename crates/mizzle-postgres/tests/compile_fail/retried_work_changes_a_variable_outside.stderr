@@ -1,0 +1,33 @@
+error[E0277]: the trait bound `&mut Vec<i32>: Clone` is not satisfied in `{async closure@$DIR/tests/compile_fail/retried_work_changes_a_variable_outside.rs:14:45: 14:55}`
+  --> tests/compile_fail/retried_work_changes_a_variable_outside.rs:14:45
+   |
+14 |       db.transaction_with_retries(options, 3, async |tx| {
+   |  ________------------------------_____________^
+   | |        |
+   | |        required by a bound introduced by this call
+15 | |         for user in tx.select(()).from(users).all().await? {
+16 | |             ids.push(user.id);
+...  |
+19 | |     })
+   | |_____^ unsatisfied trait bound
+   |
+   = help: within `{async closure@$DIR/tests/compile_fail/retried_work_changes_a_variable_outside.rs:14:45: 14:55}`, the trait `Clone` is not implemented for `&mut Vec<i32>`
+help: the trait `Clone` is implemented for `Vec<T, A>`
+  --> $RUST/alloc/src/vec/mod.rs
+   |
+   | impl<T: Clone, A: Allocator + Clone> Clone for Vec<T, A> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: `Clone` is implemented for `&Vec<i32>`, but not for `&mut Vec<i32>`
+note: required because it's used within this closure
+  --> tests/compile_fail/retried_work_changes_a_variable_outside.rs:14:45
+   |
+14 |     db.transaction_with_retries(options, 3, async |tx| {
+   |                                             ^^^^^^^^^^
+note: required by a bound in `mizzle_postgres::transaction_retries::<impl Database>::transaction_with_retries`
+  --> src/transaction_retries.rs
+   |
+   |     pub async fn transaction_with_retries<T, E>(
+   |                  ------------------------ required by a bound in this associated function
+...
+   |         work: impl AsyncFnOnce(&mut Transaction) -> Result<T, E> + Clone,
+   |                                                                    ^^^^^ required by this bound in `mizzle_postgres::transaction_retries::<impl Database>::transaction_with_retries`

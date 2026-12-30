@@ -1,0 +1,31 @@
+error[E0080]: evaluation panicked: this locks a table whose name another table in the query also has: give one of the two an alias (see `mizzle::Alias`)
+ --> src/row_lock.rs
+  |
+  |         const { check_name_is_unique::<S, T>() };
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `mizzle::RowLock::<(ShopUserTable, BlogUserTable)>::of::<BlogUserTable, mizzle::type_rules::At<1>>::{constant#0}` failed inside this call
+  |
+note: inside `mizzle::table_info::check_name_is_unique::<(ShopUserTable, BlogUserTable), BlogUserTable>`
+ --> $RUST/core/src/panic.rs
+  |
+  |           $crate::panicking::panic_fmt($crate::const_format_args!($($t)+));
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the failure occurred here
+  |
+ ::: src/table_info.rs
+  |
+  | /     assert!(
+  | |         uses <= 1,
+  | |         "this locks a table whose name another table in the query also has: give one of the two an alias (see `mizzle::Alias`)"
+  | |     );
+  | |_____- in this macro invocation
+
+note: erroneous constant encountered
+ --> src/row_lock.rs
+  |
+  |         const { check_name_is_unique::<S, T>() };
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: the above error was encountered while instantiating `fn mizzle::RowLock::<(ShopUserTable, BlogUserTable)>::of::<BlogUserTable, At<1>>`
+  --> tests/compile_fail/row_lock_of_same_table_name.rs:21:15
+   |
+21 |         .for_(RowLock::update().of(blog_users));
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

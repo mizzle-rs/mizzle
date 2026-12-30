@@ -1,0 +1,17 @@
+error[E0277]: the sides of a set operator name different outer tables
+  --> tests/compile_fail/set_operator_different_outer_tables.rs:21:64
+   |
+21 |     let _ = select(()).from(users).where_(exists(own_ids.union(ids())));
+   |                                                          ----- ^^^^^ call `.correlated_with(table)` on both sides, for the same tables in the same order
+   |                                                          |
+   |                                                          required by a bound introduced by this call
+   |
+   = help: the trait `SameOuterTables<(UserTable, ())>` is not implemented for `()`
+note: required by a bound in `mizzle::set_operators::<impl mizzle::Select<S, D, C>>::union`
+  --> src/set_operators.rs
+   |
+   |     pub fn union<Q, E, B, R, I, J>(self, other: Select<Q, E, B>) -> Select<S, D, R>
+   |            ----- required by a bound in this associated function
+...
+   |         Q::Outer: SameOuterTables<S::Outer>,
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `mizzle::set_operators::<impl Select<S, D, C>>::union`

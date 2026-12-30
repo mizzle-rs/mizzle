@@ -1,0 +1,125 @@
+error[E0277]: a foreign key column of the type `i64` cannot reference a column of the type `OrderId`
+  --> tests/compile_fail/foreign_key_of_another_type.rs:23:27
+   |
+23 |     let _ = define(lines).foreign_key(lines.product_id, orders.id);
+   |                           ^^^^^^^^^^^ expected a column of the type `i64`, or an `Option` of it
+   |
+   = help: the trait `ReferencesType<OrderId>` is not implemented for `i64`
+help: the trait `ReferencesType<V>` is implemented for `Option<V>`
+  --> src/type_rules/table_definition.rs
+   |
+   | impl<V> ReferencesType<V> for Option<V> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `(i64,)` to implement `ReferencesTypes<(OrderId,)>`
+note: required by a bound in `TableDefinition::<T>::foreign_key`
+  --> src/schema.rs
+   |
+   |     pub fn foreign_key<V, F: StoredTable, W, Form>(
+   |            ----------- required by a bound in this associated function
+...
+   |         V: ReferencesTypes<W>,
+   |            ^^^^^^^^^^^^^^^^^^ required by this bound in `TableDefinition::<T>::foreign_key`
+
+error[E0277]: a foreign key column of the type `i64` cannot reference a column of the type `OrderId`
+  --> tests/compile_fail/foreign_key_of_another_type.rs:24:27
+   |
+24 |     let _ = define(lines).foreign_key(lines.product_id, References::to(orders.id));
+   |                           ^^^^^^^^^^^ expected a column of the type `i64`, or an `Option` of it
+   |
+   = help: the trait `ReferencesType<OrderId>` is not implemented for `i64`
+help: the trait `ReferencesType<V>` is implemented for `Option<V>`
+  --> src/type_rules/table_definition.rs
+   |
+   | impl<V> ReferencesType<V> for Option<V> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `(i64,)` to implement `ReferencesTypes<(OrderId,)>`
+note: required by a bound in `TableDefinition::<T>::foreign_key`
+  --> src/schema.rs
+   |
+   |     pub fn foreign_key<V, F: StoredTable, W, Form>(
+   |            ----------- required by a bound in this associated function
+...
+   |         V: ReferencesTypes<W>,
+   |            ^^^^^^^^^^^^^^^^^^ required by this bound in `TableDefinition::<T>::foreign_key`
+
+error[E0277]: a foreign key column of the type `i64` cannot reference a column of the type `i32`
+  --> tests/compile_fail/foreign_key_of_another_type.rs:25:27
+   |
+25 |     let _ = define(lines).foreign_key(
+   |                           ^^^^^^^^^^^ expected a column of the type `i64`, or an `Option` of it
+   |
+   = help: the trait `ReferencesType<i32>` is not implemented for `i64`
+help: the trait `ReferencesType<V>` is implemented for `Option<V>`
+  --> src/type_rules/table_definition.rs
+   |
+   | impl<V> ReferencesType<V> for Option<V> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `(OrderId, i64)` to implement `ReferencesTypes<(OrderId, i32)>`
+note: required by a bound in `TableDefinition::<T>::foreign_key`
+  --> src/schema.rs
+   |
+   |     pub fn foreign_key<V, F: StoredTable, W, Form>(
+   |            ----------- required by a bound in this associated function
+...
+   |         V: ReferencesTypes<W>,
+   |            ^^^^^^^^^^^^^^^^^^ required by this bound in `TableDefinition::<T>::foreign_key`
+
+error[E0277]: a foreign key cannot reference `(Column<OrderTable, OrderId>, Column<OrderTable, i32>)`
+  --> tests/compile_fail/foreign_key_of_another_type.rs:29:55
+   |
+29 |     let _ = define(lines).foreign_key(lines.order_id, (orders.id, orders.version));
+   |                           -----------                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected a column, a tuple of 1 to 12 columns of one table, or `References::to(..)`
+   |                           |
+   |                           required by a bound introduced by this call
+   |
+   = help: the trait `KeyColumns<_, (_,)>` is not implemented for `(Column<OrderTable, OrderId>, Column<OrderTable, i32>)`
+   = note: a foreign key has as many columns as it references
+   = help: the following other types implement trait `KeyColumns<T, V>`:
+             `(Column<T, V0, K0>, Column<T, V1, K1>)` implements `KeyColumns<T, (V0, V1)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>)` implements `KeyColumns<T, (V0, V1, V2)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>)` implements `KeyColumns<T, (V0, V1, V2, V3)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>, Column<T, V7, K7>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6, V7)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>, Column<T, V7, K7>, Column<T, V8, K8>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6, V7, V8)>`
+           and $N others
+   = note: required for `(Column<OrderTable, OrderId>, Column<OrderTable, i32>)` to implement `ForeignKeyTarget<_, (_,), OnlyKeys>`
+note: required by a bound in `TableDefinition::<T>::foreign_key`
+  --> src/schema.rs
+   |
+   |     pub fn foreign_key<V, F: StoredTable, W, Form>(
+   |            ----------- required by a bound in this associated function
+...
+   |         target: impl ForeignKeyTarget<F, W, Form>,
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `TableDefinition::<T>::foreign_key`
+
+error[E0277]: a foreign key cannot reference `References<OrderTable, (OrderId, i32)>`
+  --> tests/compile_fail/foreign_key_of_another_type.rs:31:55
+   |
+31 |     let _ = define(lines).foreign_key(lines.order_id, two_columns);
+   |                           -----------                 ^^^^^^^^^^^ expected a column, a tuple of 1 to 12 columns of one table, or `References::to(..)`
+   |                           |
+   |                           required by a bound introduced by this call
+   |
+   = help: the trait `KeyColumns<_, (_,)>` is not implemented for `References<OrderTable, (OrderId, i32)>`
+   = note: a foreign key has as many columns as it references
+   = help: the following other types implement trait `KeyColumns<T, V>`:
+             `(Column<T, V0, K0>, Column<T, V1, K1>)` implements `KeyColumns<T, (V0, V1)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>)` implements `KeyColumns<T, (V0, V1, V2)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>)` implements `KeyColumns<T, (V0, V1, V2, V3)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>, Column<T, V7, K7>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6, V7)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>, Column<T, V7, K7>, Column<T, V8, K8>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6, V7, V8)>`
+           and $N others
+   = note: required for `References<OrderTable, (OrderId, i32)>` to implement `ForeignKeyTarget<_, (_,), OnlyKeys>`
+note: required by a bound in `TableDefinition::<T>::foreign_key`
+  --> src/schema.rs
+   |
+   |     pub fn foreign_key<V, F: StoredTable, W, Form>(
+   |            ----------- required by a bound in this associated function
+...
+   |         target: impl ForeignKeyTarget<F, W, Form>,
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `TableDefinition::<T>::foreign_key`

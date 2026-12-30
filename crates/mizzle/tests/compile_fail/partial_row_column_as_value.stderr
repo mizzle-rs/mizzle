@@ -1,0 +1,26 @@
+error[E0277]: a `i32` column cannot be set to `Column<UserTable, i32>`
+  --> tests/compile_fail/partial_row_column_as_value.rs:19:50
+   |
+19 |     let _ = PartialRow::new(users).set(users.id, users.city_id);
+   |                                    ---           ^^^^^^^^^^^^^ expected a `i32` value or expression
+   |                                    |
+   |                                    required by a bound introduced by this call
+   |
+   = help: the trait `ColumnValue<i32, UserTable>` is not implemented for `Column<UserTable, i32>`
+help: `Column<T, V, K>` implements trait `ColumnValue<V, S, I>`
+  --> src/type_rules/write.rs
+   |
+   |   impl<T: Table + InScope<S, I>, V, K, S, I> ColumnValue<V, S, Copied<I>> for Column<T, V, K> {
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `ColumnValue<V, S, mizzle::type_rules::Copied<I>>`
+...
+   | / impl<T: Table + InScope<S, I>, V, K, S, I> ColumnValue<Option<V>, S, Copied<I>>
+   | |     for Column<T, V, K>
+   | |_______________________^ `ColumnValue<Option<V>, S, mizzle::type_rules::Copied<I>>`
+note: required by a bound in `mizzle::PartialRow::<T>::set`
+  --> src/partial_row.rs
+   |
+   |     pub fn set<V, K: Settable>(
+   |            --- required by a bound in this associated function
+...
+   |         value: impl ColumnValue<V, T>,
+   |                     ^^^^^^^^^^^^^^^^^ required by this bound in `PartialRow::<T>::set`

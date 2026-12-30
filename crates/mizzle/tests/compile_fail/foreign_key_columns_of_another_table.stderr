@@ -1,0 +1,80 @@
+error[E0277]: `Column<OrderTable, i64>` is not a column of `LineTable`, or a tuple of its columns
+  --> tests/compile_fail/foreign_key_columns_of_another_table.rs:26:39
+   |
+26 |     let _ = define(lines).foreign_key(orders.id, lines.order_id);
+   |                           ----------- ^^^^^^^^^ expected a column of `LineTable`, or a tuple of 1 to 12 of them
+   |                           |
+   |                           required by a bound introduced by this call
+   |
+help: the trait `KeyColumns<LineTable, _>` is not implemented for `Column<OrderTable, i64>`
+      but trait `KeyColumns<OrderTable, (i64,)>` is implemented for it
+  --> src/schema/key_columns.rs
+   |
+   | impl<T, V, K> KeyColumns<T, (V,)> for Column<T, V, K> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `OrderTable`, found `LineTable`
+note: required by a bound in `TableDefinition::<T>::foreign_key`
+  --> src/schema.rs
+   |
+   |     pub fn foreign_key<V, F: StoredTable, W, Form>(
+   |            ----------- required by a bound in this associated function
+   |         mut self,
+   |         columns: impl KeyColumns<T, V>,
+   |                       ^^^^^^^^^^^^^^^^ required by this bound in `TableDefinition::<T>::foreign_key`
+
+error[E0277]: a foreign key cannot reference `(Column<OrderTable, i64>, Column<LineTable, i64>)`
+  --> tests/compile_fail/foreign_key_columns_of_another_table.rs:27:71
+   |
+27 |     let _ = define(lines).foreign_key((lines.order_id, lines.number), (orders.id, lines.number));
+   |                           -----------                                 ^^^^^^^^^^^^^^^^^^^^^^^^^ expected a column, a tuple of 1 to 12 columns of one table, or `References::to(..)`
+   |                           |
+   |                           required by a bound introduced by this call
+   |
+   = help: the trait `KeyColumns<_, (_, _)>` is not implemented for `(Column<OrderTable, i64>, Column<LineTable, i64>)`
+   = note: a foreign key has as many columns as it references
+   = help: the following other types implement trait `KeyColumns<T, V>`:
+             `(Column<T, V0, K0>, Column<T, V1, K1>)` implements `KeyColumns<T, (V0, V1)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>)` implements `KeyColumns<T, (V0, V1, V2)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>)` implements `KeyColumns<T, (V0, V1, V2, V3)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>, Column<T, V7, K7>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6, V7)>`
+             `(Column<T, V0, K0>, Column<T, V1, K1>, Column<T, V2, K2>, Column<T, V3, K3>, Column<T, V4, K4>, Column<T, V5, K5>, Column<T, V6, K6>, Column<T, V7, K7>, Column<T, V8, K8>)` implements `KeyColumns<T, (V0, V1, V2, V3, V4, V5, V6, V7, V8)>`
+           and $N others
+   = note: required for `(Column<OrderTable, i64>, Column<LineTable, i64>)` to implement `ForeignKeyTarget<_, (_, _), OnlyKeys>`
+note: required by a bound in `TableDefinition::<T>::foreign_key`
+  --> src/schema.rs
+   |
+   |     pub fn foreign_key<V, F: StoredTable, W, Form>(
+   |            ----------- required by a bound in this associated function
+...
+   |         target: impl ForeignKeyTarget<F, W, Form>,
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `TableDefinition::<T>::foreign_key`
+
+error[E0277]: `OpenOrderTable` is not a table that a query can write
+  --> tests/compile_fail/foreign_key_columns_of_another_table.rs:28:27
+   |
+28 |     let _ = define(lines).foreign_key(lines.order_id, open_orders.id);
+   |                           ^^^^^^^^^^^ expected a table
+   |
+help: the trait `StoredTable` is not implemented for `OpenOrderTable`
+  --> tests/compile_fail/foreign_key_columns_of_another_table.rs:19:10
+   |
+19 | #[derive(Table)]
+   |          ^^^^^
+   = note: a struct with `#[table(view)]` or `#[table(subquery)]` can only be read
+help: the following other types implement trait `StoredTable`
+  --> tests/compile_fail/foreign_key_columns_of_another_table.rs:6:10
+   |
+ 6 | #[derive(Table)]
+   |          ^^^^^ `OrderTable<__Alias>`
+...
+12 | #[derive(Table)]
+   |          ^^^^^ `LineTable<__Alias>`
+note: required by a bound in `TableDefinition::<T>::foreign_key`
+  --> src/schema.rs
+   |
+   |     pub fn foreign_key<V, F: StoredTable, W, Form>(
+   |                              ^^^^^^^^^^^ required by this bound in `TableDefinition::<T>::foreign_key`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

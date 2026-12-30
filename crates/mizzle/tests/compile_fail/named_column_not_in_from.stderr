@@ -1,0 +1,28 @@
+error[E0277]: table `UserTable` is not in this query's FROM clause
+  --> tests/compile_fail/named_column_not_in_from.rs:19:24
+   |
+19 |         .order_by(desc(users.id.as_("user_id")));
+   |                   ---- ^^^^^^^^^^^^^^^^^^^^^^^ this column's table is not in FROM
+   |                   |
+   |                   required by a bound introduced by this call
+   |
+help: the trait `InScope<OrderTable, _>` is not implemented for `UserTable`
+  --> tests/compile_fail/named_column_not_in_from.rs:10:10
+   |
+10 | #[derive(Table)]
+   |          ^^^^^
+   = note: the query selects from `OrderTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: the trait `SortOperand<V, S, I>` is implemented for `Aliased<F>`
+  --> src/column_alias.rs
+   |
+   | impl<F: ColumnOrExpr<V, S, I>, V, S, I> SortOperand<V, S, I> for Aliased<F> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Column<UserTable, i64>` to implement `ColumnOrExpr<i64, OrderTable, _>`
+   = note: required for `Aliased<Column<UserTable, i64>>` to implement `SortOperand<i64, OrderTable, _>`
+note: required by a bound in `mizzle::desc`
+  --> src/order_by.rs
+   |
+   | pub fn desc<V, S, I>(key: impl SortOperand<V, S, I>) -> OrderBy<S> {
+   |                                ^^^^^^^^^^^^^^^^^^^^ required by this bound in `desc`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

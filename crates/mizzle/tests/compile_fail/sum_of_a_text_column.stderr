@@ -1,0 +1,18 @@
+error[E0277]: cannot add up `String` values
+  --> tests/compile_fail/sum_of_a_text_column.rs:12:21
+   |
+12 |     let _ = select((sum(orders.status),)).from(orders);
+   |                     ^^^^^^^^^^^^^^^^^^ `sum` and `avg` need a number or an interval
+   |
+   = help: the trait `Summable` is not implemented for `String`
+   = note: for a type of your own stored as a number, implement `mizzle::type_rules::Summable`
+   = help: the following other types implement trait `Summable`:
+             Option<V>
+             f32
+             f64
+             i16
+             i32
+             i64
+             jiff::span::Span
+             mizzle::Interval
+             mizzle::Numeric

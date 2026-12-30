@@ -1,0 +1,16 @@
+error[E0277]: a `Vec<Vec<i32>>` column cannot be set to `Vec<{integer}>`
+ --> tests/compile_fail/default_with_fewer_dimensions.rs:8:24
+  |
+8 |     #[column(default = vec![1, 2])]
+  |                        ---^^^^^^^
+  |                        |
+  |                        expected a `Vec<Vec<i32>>` value or expression
+  |                        required by a bound introduced by this call
+  |
+  = help: the trait `ColumnValue<Vec<Vec<i32>>, ()>` is not implemented for `Vec<{integer}>`
+  = help: the following other types implement trait `ColumnValue<V, S, I>`:
+            `&str` implements `ColumnValue<String, S>`
+            `Column<T, V, K>` implements `ColumnValue<Option<V>, S, mizzle::type_rules::Copied<I>>`
+            `Column<T, V, K>` implements `ColumnValue<V, S, mizzle::type_rules::Copied<I>>`
+            `Expr<V, S>` implements `ColumnValue<V, S>`
+            `mizzle::Placeholder<V>` implements `ColumnValue<V, S>`

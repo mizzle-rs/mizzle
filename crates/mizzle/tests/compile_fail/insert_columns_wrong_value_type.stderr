@@ -1,0 +1,23 @@
+error[E0277]: a `i32` column cannot be set to `&str`
+  --> tests/compile_fail/insert_columns_wrong_value_type.rs:15:17
+   |
+15 |         .values([("A", "A")]);
+   |          ------ ^^^^^^^^^^^^ expected a `i32` value or expression
+   |          |
+   |          required by a bound introduced by this call
+   |
+help: the trait `ColumnValue<i32, UserTable, Param>` is not implemented for `&str`
+      but trait `ColumnValue<String, UserTable, Param>` is implemented for it
+  --> src/type_rules/write.rs
+   |
+   | impl<S> ColumnValue<String, S> for &str {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `String`, found `i32`
+   = note: required for `(&str, &str)` to implement `ListedRows<UserTable, (i32, String)>`
+   = note: 1 redundant requirement hidden
+   = note: required for `[(&str, &str); 1]` to implement `ListedRows<UserTable, (i32, String)>`
+note: required by a bound in `mizzle::insert_columns::<impl InsertBuilder<T, D, C, O>>::values`
+  --> src/insert_columns.rs
+   |
+   |     pub fn values<R: ListedRows<T, C>>(self, rows: R) -> Insert<T, D> {
+   |                      ^^^^^^^^^^^^^^^^ required by this bound in `mizzle::insert_columns::<impl InsertBuilder<T, D, C, O>>::values`

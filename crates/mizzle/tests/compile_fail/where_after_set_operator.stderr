@@ -1,0 +1,216 @@
+error[E0277]: only `order_by`, `limit`, `offset` and further set operators can follow a set operator such as `union`
+  --> tests/compile_fail/where_after_set_operator.rs:20:20
+   |
+20 |     let _ = both().where_(eq(users.id, 1));
+   |                    ^^^^^^ call this on each side, before the set operator
+   |
+   = help: the trait `OneSelect` is not implemented for `Combined<WholeRows>`
+   = note: to filter the combined rows, read them as a subquery: `select(()).from(query.as_(table))`
+   = help: the following other types implement trait `OneSelect`:
+             ()
+             (A, B)
+             (A, B, C)
+             (A, B, C, D)
+             (A, B, C, D, E)
+             (A, B, C, D, E, F)
+             (A, B, C, D, E, F, G)
+             (A, B, C, D, E, F, G, H)
+           and $N others
+note: required by a bound in `mizzle::Select::<S, D, C>::where_`
+  --> src/select.rs
+   |
+   |     pub fn where_(mut self, condition: Condition<S>) -> Self
+   |            ------ required by a bound in this associated function
+   |     where
+   |         C: OneSelect,
+   |            ^^^^^^^^^ required by this bound in `Select::<S, D, C>::where_`
+help: use a unary tuple instead
+   |
+20 |     let _ = (both(),).where_(eq(users.id, 1));
+   |             +      ++
+
+error[E0277]: only `order_by`, `limit`, `offset` and further set operators can follow a set operator such as `union`
+  --> tests/compile_fail/where_after_set_operator.rs:21:20
+   |
+21 |     let _ = both().group_by(users.id);
+   |                    ^^^^^^^^ call this on each side, before the set operator
+   |
+   = help: the trait `OneSelect` is not implemented for `Combined<WholeRows>`
+   = note: to filter the combined rows, read them as a subquery: `select(()).from(query.as_(table))`
+   = help: the following other types implement trait `OneSelect`:
+             ()
+             (A, B)
+             (A, B, C)
+             (A, B, C, D)
+             (A, B, C, D, E)
+             (A, B, C, D, E, F)
+             (A, B, C, D, E, F, G)
+             (A, B, C, D, E, F, G, H)
+           and $N others
+note: required by a bound in `mizzle::Select::<S, D, C>::group_by`
+  --> src/select.rs
+   |
+   |     pub fn group_by<I>(mut self, keys: impl GroupKeys<S, I>) -> Self
+   |            -------- required by a bound in this associated function
+   |     where
+   |         C: OneSelect,
+   |            ^^^^^^^^^ required by this bound in `Select::<S, D, C>::group_by`
+help: use a unary tuple instead
+   |
+21 |     let _ = (both(),).group_by(users.id);
+   |             +      ++
+
+error[E0277]: only `order_by`, `limit`, `offset` and further set operators can follow a set operator such as `union`
+  --> tests/compile_fail/where_after_set_operator.rs:22:20
+   |
+22 |     let _ = both().having(eq(users.id, 1));
+   |                    ^^^^^^ call this on each side, before the set operator
+   |
+   = help: the trait `OneSelect` is not implemented for `Combined<WholeRows>`
+   = note: to filter the combined rows, read them as a subquery: `select(()).from(query.as_(table))`
+   = help: the following other types implement trait `OneSelect`:
+             ()
+             (A, B)
+             (A, B, C)
+             (A, B, C, D)
+             (A, B, C, D, E)
+             (A, B, C, D, E, F)
+             (A, B, C, D, E, F, G)
+             (A, B, C, D, E, F, G, H)
+           and $N others
+note: required by a bound in `mizzle::Select::<S, D, C>::having`
+  --> src/select.rs
+   |
+   |     pub fn having(mut self, condition: Condition<S>) -> Self
+   |            ------ required by a bound in this associated function
+   |     where
+   |         C: OneSelect,
+   |            ^^^^^^^^^ required by this bound in `Select::<S, D, C>::having`
+help: use a unary tuple instead
+   |
+22 |     let _ = (both(),).having(eq(users.id, 1));
+   |             +      ++
+
+error[E0277]: only `order_by`, `limit`, `offset` and further set operators can follow a set operator such as `union`
+  --> tests/compile_fail/where_after_set_operator.rs:23:20
+   |
+23 |     let _ = both().distinct_on(users.id);
+   |                    ^^^^^^^^^^^ call this on each side, before the set operator
+   |
+   = help: the trait `OneSelect` is not implemented for `Combined<WholeRows>`
+   = note: to filter the combined rows, read them as a subquery: `select(()).from(query.as_(table))`
+   = help: the following other types implement trait `OneSelect`:
+             ()
+             (A, B)
+             (A, B, C)
+             (A, B, C, D)
+             (A, B, C, D, E)
+             (A, B, C, D, E, F)
+             (A, B, C, D, E, F, G)
+             (A, B, C, D, E, F, G, H)
+           and $N others
+note: required by a bound in `mizzle::distinct::<impl mizzle::Select<S, D, C>>::distinct_on`
+  --> src/distinct.rs
+   |
+   |     pub fn distinct_on<I>(self, keys: impl GroupKeys<S, I>) -> Self
+   |            ----------- required by a bound in this associated function
+   |     where
+   |         C: OneSelect,
+   |            ^^^^^^^^^ required by this bound in `mizzle::distinct::<impl Select<S, D, C>>::distinct_on`
+help: use a unary tuple instead
+   |
+23 |     let _ = (both(),).distinct_on(users.id);
+   |             +      ++
+
+error[E0277]: only `order_by`, `limit`, `offset` and further set operators can follow a set operator such as `union`
+  --> tests/compile_fail/where_after_set_operator.rs:24:20
+   |
+24 |     let _ = both().for_(RowLock::update());
+   |                    ^^^^ call this on each side, before the set operator
+   |
+   = help: the trait `OneSelect` is not implemented for `Combined<WholeRows>`
+   = note: to filter the combined rows, read them as a subquery: `select(()).from(query.as_(table))`
+   = help: the following other types implement trait `OneSelect`:
+             ()
+             (A, B)
+             (A, B, C)
+             (A, B, C, D)
+             (A, B, C, D, E)
+             (A, B, C, D, E, F)
+             (A, B, C, D, E, F, G)
+             (A, B, C, D, E, F, G, H)
+           and $N others
+note: required by a bound in `mizzle::Select::<S, D, C>::for_`
+  --> src/select.rs
+   |
+   |     pub fn for_<W>(mut self, lock: RowLock<S, W>) -> Self
+   |            ---- required by a bound in this associated function
+   |     where
+   |         C: OneSelect,
+   |            ^^^^^^^^^ required by this bound in `Select::<S, D, C>::for_`
+help: use a unary tuple instead
+   |
+24 |     let _ = (both(),).for_(RowLock::update());
+   |             +      ++
+
+error[E0277]: only `order_by`, `limit`, `offset` and further set operators can follow a set operator such as `union`
+  --> tests/compile_fail/where_after_set_operator.rs:25:20
+   |
+25 |     let _ = both().correlated_with(orders);
+   |                    ^^^^^^^^^^^^^^^ call this on each side, before the set operator
+   |
+   = help: the trait `OneSelect` is not implemented for `Combined<WholeRows>`
+   = note: to filter the combined rows, read them as a subquery: `select(()).from(query.as_(table))`
+   = help: the following other types implement trait `OneSelect`:
+             ()
+             (A, B)
+             (A, B, C)
+             (A, B, C, D)
+             (A, B, C, D, E)
+             (A, B, C, D, E, F)
+             (A, B, C, D, E, F, G)
+             (A, B, C, D, E, F, G, H)
+           and $N others
+note: required by a bound in `mizzle::correlated_subquery::<impl mizzle::Select<S, D, C>>::correlated_with`
+  --> src/correlated_subquery.rs
+   |
+   |     pub fn correlated_with<O: Table>(self, _table: O) -> Select<Correlated<S, O>, (), C>
+   |            --------------- required by a bound in this associated function
+   |     where
+   |         C: OneSelect,
+   |            ^^^^^^^^^ required by this bound in `mizzle::correlated_subquery::<impl Select<S, D, C>>::correlated_with`
+help: use a unary tuple instead
+   |
+25 |     let _ = (both(),).correlated_with(orders);
+   |             +      ++
+
+error[E0277]: only `order_by`, `limit`, `offset` and further set operators can follow a set operator such as `union`
+  --> tests/compile_fail/where_after_set_operator.rs:26:20
+   |
+26 |     let _ = both().left_join(orders, eq(orders.user_id, users.id));
+   |                    ^^^^^^^^^ call this on each side, before the set operator
+   |
+   = help: the trait `OneSelect` is not implemented for `Combined<WholeRows>`
+   = note: to filter the combined rows, read them as a subquery: `select(()).from(query.as_(table))`
+   = help: the following other types implement trait `OneSelect`:
+             ()
+             (A, B)
+             (A, B, C)
+             (A, B, C, D)
+             (A, B, C, D, E)
+             (A, B, C, D, E, F)
+             (A, B, C, D, E, F, G)
+             (A, B, C, D, E, F, G, H)
+           and $N others
+note: required by a bound in `mizzle::join::<impl mizzle::Select<S, D, C>>::left_join`
+  --> src/join.rs
+   |
+   |     pub fn left_join<B: FromItem>(self, item: B, on: Condition<S::Left>) -> Select<S::Left, D, C>
+   |            --------- required by a bound in this associated function
+   |     where
+   |         C: OneSelect,
+   |            ^^^^^^^^^ required by this bound in `mizzle::join::<impl Select<S, D, C>>::left_join`
+help: use a unary tuple instead
+   |
+26 |     let _ = (both(),).left_join(orders, eq(orders.user_id, users.id));
+   |             +      ++

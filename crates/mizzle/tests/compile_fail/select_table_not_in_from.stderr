@@ -1,0 +1,31 @@
+error[E0277]: table `OrderTable` is not in this query's FROM clause
+  --> tests/compile_fail/select_table_not_in_from.rs:17:52
+   |
+17 |     let _ = select((users.id, orders)).from(users).to_sql();
+   |                                                    ^^^^^^ this column's table is not in FROM
+   |
+   = note: the query selects from `UserTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: the trait `ListInScope<UserTable, _>` is not implemented for `(Column<UserTable, i64>, OrderTable)`
+      but trait `ListInScope<UserTable, ()>` is implemented for `()`
+  --> src/type_rules/column_list.rs
+   |
+   | impl<S: FromSet> ListInScope<S, ()> for () {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `OrderTable` to implement `SelectedField<UserTable, _>`
+  --> tests/compile_fail/select_table_not_in_from.rs:10:10
+   |
+10 | #[derive(Table)]
+   |          ^^^^^ type parameter would need to implement `SelectedField<UserTable, _>`
+   = help: consider manually implementing `SelectedField<UserTable, _>` to avoid undesired bounds
+   = note: required for `(Column<UserTable, i64>, OrderTable)` to implement `Selection<UserTable, (At<0>, _)>`
+   = note: required for `(Column<UserTable, i64>, OrderTable)` to implement `ListInScope<UserTable, Listed<(At<0>, _)>>`
+note: required by a bound in `mizzle::Select::<S, D, C>::to_sql`
+  --> src/select.rs
+   |
+   |     pub fn to_sql<I>(&self) -> (String, Vec<Value>)
+   |            ------ required by a bound in this associated function
+   |     where
+   |         C: ListInScope<S, I>,
+   |            ^^^^^^^^^^^^^^^^^ required by this bound in `Select::<S, D, C>::to_sql`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

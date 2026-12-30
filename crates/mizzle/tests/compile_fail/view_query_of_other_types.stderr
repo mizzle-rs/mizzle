@@ -1,0 +1,25 @@
+error[E0277]: the query of this view returns `(String, i32)`, and the struct of the view has the fields `(i32, String)`
+  --> tests/compile_fail/view_query_of_other_types.rs:20:30
+   |
+20 |     let _ = View::new(names, query);
+   |             ---------        ^^^^^ the query must return the types of the struct's fields, in field order
+   |             |
+   |             required by a bound introduced by this call
+   |
+   = help: the trait `FieldTypes<(i32, String)>` is not implemented for `(String, i32)`
+   = help: the following other types implement trait `FieldTypes<Types>`:
+             `(A, B)` implements `FieldTypes<(A, B)>`
+             `(A, B, C)` implements `FieldTypes<(A, B, C)>`
+             `(A, B, C, D)` implements `FieldTypes<(A, B, C, D)>`
+             `(A, B, C, D, E)` implements `FieldTypes<(A, B, C, D, E)>`
+             `(A, B, C, D, E, F)` implements `FieldTypes<(A, B, C, D, E, F)>`
+             `(A, B, C, D, E, F, G)` implements `FieldTypes<(A, B, C, D, E, F, G)>`
+             `(A, B, C, D, E, F, G, H)` implements `FieldTypes<(A, B, C, D, E, F, G, H)>`
+             `(A, B, C, D, E, F, G, H, I)` implements `FieldTypes<(A, B, C, D, E, F, G, H, I)>`
+           and $N others
+   = note: required for `mizzle::Select<UserTable, (), (Column<UserTable, String>, Column<UserTable, i32>)>` to implement `ViewQuery<(i32, String), Listed<(At<0>, At<0>)>>`
+note: required by a bound in `View::new`
+  --> src/schema/view.rs
+   |
+   |     pub fn new<T, Types, I>(view: T, query: impl ViewQuery<Types, I>) -> Self
+   |                                                  ^^^^^^^^^^^^^^^^^^^ required by this bound in `View::new`

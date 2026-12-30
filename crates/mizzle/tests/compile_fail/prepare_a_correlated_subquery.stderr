@@ -1,0 +1,20 @@
+error[E0277]: a query in FROM, in a CTE, in an insert or in `prepare` cannot use the columns of an outer table
+  --> tests/compile_fail/prepare_a_correlated_subquery.rs:21:10
+   |
+21 |         .prepare();
+   |          ^^^^^^^ this query calls `.correlated_with(table)`
+   |
+   = help: the trait `NoOuterTables` is not implemented for `(UserTable, ())`
+help: the trait `NoOuterTables` is implemented for `()`
+  --> src/type_rules/scope.rs
+   |
+   | impl NoOuterTables for () {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `mizzle::prepared::<impl mizzle::Select<S, D, C>>::prepare`
+  --> src/prepared.rs
+   |
+   |     pub fn prepare<P: Placeholders, I>(self) -> Prepared<P, Select<S, (), C>>
+   |            ------- required by a bound in this associated function
+   |     where
+   |         S: FromSet<Outer: NoOuterTables>,
+   |                           ^^^^^^^^^^^^^ required by this bound in `mizzle::prepared::<impl Select<S, D, C>>::prepare`

@@ -1,0 +1,17 @@
+error[E0599]: the method `inner_join` exists for struct `mizzle::Select<(T1Table, T2Table, T3Table, T4Table, T5Table, T6Table, T7Table, T8Table, T9Table, T10Table, T11Table, T12Table, T13Table, T14Table, T15Table, T16Table)>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/join_a_seventeenth_table.rs:40:10
+   |
+23 |       let _ = select(())
+   |  _____________-
+24 | |         .from(t1)
+25 | |         .inner_join(t2, eq(t2.id, t1.id))
+26 | |         .inner_join(t3, eq(t3.id, t1.id))
+...  |
+39 | |         .inner_join(t16, eq(t16.id, t1.id))
+40 | |         .inner_join(t17, eq(t17.id, t1.id));
+   | |         -^^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
+   | |_________|
+   |
+   |
+   = note: the following trait bounds were not satisfied:
+           `(T1Table, T2Table, T3Table, T4Table, T5Table, T6Table, T7Table, T8Table, T9Table, T10Table, T11Table, T12Table, T13Table, T14Table, T15Table, T16Table): mizzle::Table`

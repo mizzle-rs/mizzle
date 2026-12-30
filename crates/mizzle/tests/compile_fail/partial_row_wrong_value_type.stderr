@@ -1,0 +1,23 @@
+error[E0277]: a `i32` column cannot be set to `&str`
+  --> tests/compile_fail/partial_row_wrong_value_type.rs:12:50
+   |
+12 |     let _ = PartialRow::new(users).set(users.id, "John");
+   |                                    ---           ^^^^^^ expected a `i32` value or expression
+   |                                    |
+   |                                    required by a bound introduced by this call
+   |
+help: the trait `ColumnValue<i32, UserTable, Param>` is not implemented for `&str`
+      but trait `ColumnValue<String, UserTable, Param>` is implemented for it
+  --> src/type_rules/write.rs
+   |
+   | impl<S> ColumnValue<String, S> for &str {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `String`, found `i32`
+note: required by a bound in `mizzle::PartialRow::<T>::set`
+  --> src/partial_row.rs
+   |
+   |     pub fn set<V, K: Settable>(
+   |            --- required by a bound in this associated function
+...
+   |         value: impl ColumnValue<V, T>,
+   |                     ^^^^^^^^^^^^^^^^^ required by this bound in `PartialRow::<T>::set`

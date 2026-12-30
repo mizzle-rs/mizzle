@@ -1,0 +1,32 @@
+error[E0277]: `NamedOrderTable` does not describe the rows of this subquery, `(i32, Option<String>)`
+  --> tests/compile_fail/lateral_join_lists_an_outer_column.rs:31:36
+   |
+31 |     let _ = orders_of_customer.as_(named_orders);
+   |                                --- ^^^^^^^^^^^^ the struct's fields must have the types of the listed columns, in list order
+   |                                |
+   |                                required by a bound introduced by this call
+   |
+help: the trait `DescribesRows<(i32, Option<String>)>` is not implemented for `NamedOrderTable`
+  --> tests/compile_fail/lateral_join_lists_an_outer_column.rs:19:10
+   |
+19 | #[derive(Table)]
+   |          ^^^^^
+   = note: a column of an outer table, named with `.correlated_with(table)`, is an `Option`
+   = note: whole rows of a table are named by an alias of the table: `query.as_(table.alias::<Name>())`
+help: `NamedOrderTable<__Alias>` implements trait `DescribesRows<Row>`
+  --> tests/compile_fail/lateral_join_lists_an_outer_column.rs:19:10
+   |
+19 | #[derive(Table)]
+   |          ^^^^^
+   |          |
+   |          `DescribesRows<(i32, String)>`
+   |          `DescribesRows<NamedOrder>`
+note: required by a bound in `mizzle::subquery_in_from::<impl mizzle::Select<S, D, C>>::as_`
+  --> src/subquery_in_from.rs
+   |
+   |     pub fn as_<T, I>(self, _table: T) -> Subquery<T, S::Outer>
+   |            --- required by a bound in this associated function
+...
+   |         T: DescribesRows<C::Row>,
+   |            ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `mizzle::subquery_in_from::<impl Select<S, D, C>>::as_`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)

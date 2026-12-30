@@ -1,0 +1,31 @@
+error[E0080]: evaluation panicked: this adds a table whose name is already used in the query: give one of the two an alias (see `mizzle::Alias`)
+ --> src/update_from.rs
+  |
+  |         const { check_name_is_free::<T, A::Table>() };
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `mizzle::update_from::<impl mizzle::UpdateBuilder<UserTable>>::from::<UserTable>::{constant#0}` failed inside this call
+  |
+note: inside `mizzle::table_info::check_name_is_free::<UserTable, UserTable>`
+ --> $RUST/core/src/panic.rs
+  |
+  |           $crate::panicking::panic_fmt($crate::const_format_args!($($t)+));
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the failure occurred here
+  |
+ ::: src/table_info.rs
+  |
+  | /     assert!(
+  | |         is_name_free(&TableInfo::of::<B>(), S::TABLES),
+  | |         "this adds a table whose name is already used in the query: give one of the two an alias (see `mizzle::Alias`)"
+  | |     );
+  | |_____- in this macro invocation
+
+note: erroneous constant encountered
+ --> src/update_from.rs
+  |
+  |         const { check_name_is_free::<T, A::Table>() };
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: the above error was encountered while instantiating `fn mizzle::update_from::<impl UpdateBuilder<UserTable>>::from::<UserTable>`
+  --> tests/compile_fail/update_from_same_table_name.rs:20:13
+   |
+20 |     let _ = update(users).from(users).set(users.id, 1);
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^

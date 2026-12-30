@@ -1,0 +1,31 @@
+error[E0277]: the query returns `User2`, but the insert needs whole rows of its table, `User1`
+  --> tests/compile_fail/insert_select_rows_of_another_table.rs:20:35
+   |
+20 |     let _ = insert(users1).select(select(()).from(users2));
+   |                            ------ ^^^^^^^^^^^^^^^^^^^^^^^ this query returns `User2`
+   |                            |
+   |                            required by a bound introduced by this call
+   |
+help: the trait `WholeRowOf<User1>` is not implemented for `User2`
+  --> tests/compile_fail/insert_select_rows_of_another_table.rs:14:1
+   |
+14 | struct User2 {
+   | ^^^^^^^^^^^^
+   = note: to fill the columns from another table, list them: `insert(table).columns((a, b)).select(query)`
+help: the trait `InsertQuery<T, C, I>` is implemented for `mizzle::Select<S, Q, L>`
+  --> src/insert_select.rs
+   |
+   | / impl<T, C, S, Q, L, I> InsertQuery<T, C, I> for Select<S, Q, L>
+   | | where
+   | |     T: Table,
+   | |     S: FromSet,
+   | |     S::Outer: NoOuterTables,
+   | |     L: ListInScope<S, I, Row: FillsColumns<T, C>>,
+   | |__________________________________________________^
+   = note: required for `User2` to implement `FillsColumns<User1Table, WholeRows>`
+   = note: required for `mizzle::Select<User2Table>` to implement `InsertQuery<User1Table, WholeRows, ()>`
+note: required by a bound in `mizzle::insert_select::<impl InsertBuilder<T, D, C, O>>::select`
+  --> src/insert_select.rs
+   |
+   |     pub fn select<Q: InsertQuery<T, C, I>, I>(self, query: Q) -> Insert<T, D> {
+   |                      ^^^^^^^^^^^^^^^^^^^^ required by this bound in `mizzle::insert_select::<impl InsertBuilder<T, D, C, O>>::select`

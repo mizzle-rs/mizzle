@@ -1,0 +1,20 @@
+error[E0277]: a subquery used as a value lists exactly one column, this one returns `(String, i32)`
+  --> tests/compile_fail/subquery_value_of_two_columns.rs:22:28
+   |
+22 |     let _ = select((author.as_value(),)).from(posts);
+   |                            ^^^^^^^^ list one column: `select((column,)).from(table)`
+   |
+   = help: the trait `OneColumn` is not implemented for `(String, i32)`
+help: the trait `OneColumn` is implemented for `(V,)`
+  --> src/type_rules/column_list.rs
+   |
+   | impl<V: FromValue> OneColumn for (V,) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `mizzle::subquery_value::<impl mizzle::Select<S, D, C>>::as_value`
+  --> src/subquery_value.rs
+   |
+   |     pub fn as_value<V, O, I, J>(self) -> Expr<V, O>
+   |            -------- required by a bound in this associated function
+   |     where
+   |         C: ListInScope<S, J, Rows: OneColumn<Value = V>>,
+   |                                    ^^^^^^^^^^^^^^^^^^^^ required by this bound in `mizzle::subquery_value::<impl Select<S, D, C>>::as_value`

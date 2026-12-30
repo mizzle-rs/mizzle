@@ -1,0 +1,23 @@
+error[E0277]: cannot compare `i64` with `&str`
+  --> tests/compile_fail/having_wrong_value_type.rs:12:64
+   |
+12 |     let _ = select((count(),)).from(orders).having(gt(count(), "many"));
+   |                                                    --          ^^^^^^ expected a `i64` value, or a `i64` column of a table in FROM
+   |                                                    |
+   |                                                    required by a bound introduced by this call
+   |
+help: the trait `Operand<i64, _, _>` is not implemented for `&str`
+      but trait `Operand<String, _, Param>` is implemented for it
+  --> src/type_rules/operand.rs
+   |
+   | impl<S> Operand<String, S, Param> for &str {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `String`, found `i64`
+note: required by a bound in `mizzle::gt`
+  --> src/conditions.rs
+   |
+   | pub fn gt<V, S, I, J>(
+   |        -- required by a bound in this function
+   |     left: impl ColumnOrExpr<V, S, I>,
+   |     right: impl Operand<V, S, J>,
+   |                 ^^^^^^^^^^^^^^^^ required by this bound in `gt`

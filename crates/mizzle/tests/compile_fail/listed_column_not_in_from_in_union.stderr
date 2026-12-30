@@ -1,0 +1,98 @@
+error[E0277]: table `CityTable` is not in this query's FROM clause
+  --> tests/compile_fail/listed_column_not_in_from_in_union.rs:19:13
+   |
+19 |     let _ = bad().union(good());
+   |             ^^^^^^^^^^^^^^^^^^^ this column's table is not in FROM
+   |
+help: the trait `InScope<UserTable, _>` is not implemented for `CityTable`
+  --> tests/compile_fail/listed_column_not_in_from_in_union.rs:10:10
+   |
+10 | #[derive(Table)]
+   |          ^^^^^
+   = note: the query selects from `UserTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: the trait `SelectedField<S, I>` is implemented for `Column<T, V, K>`
+  --> src/selection.rs
+   |
+   | impl<T: Table + InScope<S, I>, V: FromValue, K, S, I> SelectedField<S, I> for Column<T, V, K> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Column<CityTable, i64>` to implement `SelectedField<UserTable, _>`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: table `CityTable` is not in this query's FROM clause
+  --> tests/compile_fail/listed_column_not_in_from_in_union.rs:19:19
+   |
+19 |     let _ = bad().union(good());
+   |                   ^^^^^ this column's table is not in FROM
+   |
+help: the trait `InScope<UserTable, _>` is not implemented for `CityTable`
+  --> tests/compile_fail/listed_column_not_in_from_in_union.rs:10:10
+   |
+10 | #[derive(Table)]
+   |          ^^^^^
+   = note: the query selects from `UserTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: the trait `SelectedField<S, I>` is implemented for `Column<T, V, K>`
+  --> src/selection.rs
+   |
+   | impl<T: Table + InScope<S, I>, V: FromValue, K, S, I> SelectedField<S, I> for Column<T, V, K> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Column<CityTable, i64>` to implement `SelectedField<UserTable, _>`
+note: required by a bound in `mizzle::set_operators::<impl mizzle::Select<S, D, C>>::union`
+  --> src/set_operators.rs
+   |
+   |     pub fn union<Q, E, B, R, I, J>(self, other: Select<Q, E, B>) -> Select<S, D, R>
+   |            ----- required by a bound in this associated function
+   |     where
+   |         C: ListInScope<S, I, Combined = R>,
+   |                              ^^^^^^^^^^^^ required by this bound in `mizzle::set_operators::<impl Select<S, D, C>>::union`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: table `CityTable` is not in this query's FROM clause
+  --> tests/compile_fail/listed_column_not_in_from_in_union.rs:20:13
+   |
+20 |     let _ = good().union(bad());
+   |             ^^^^^^^^^^^^^^^^^^^ this column's table is not in FROM
+   |
+help: the trait `InScope<UserTable, _>` is not implemented for `CityTable`
+  --> tests/compile_fail/listed_column_not_in_from_in_union.rs:10:10
+   |
+10 | #[derive(Table)]
+   |          ^^^^^
+   = note: the query selects from `UserTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: the trait `SelectedField<S, I>` is implemented for `Column<T, V, K>`
+  --> src/selection.rs
+   |
+   | impl<T: Table + InScope<S, I>, V: FromValue, K, S, I> SelectedField<S, I> for Column<T, V, K> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Column<CityTable, i64>` to implement `SelectedField<UserTable, _>`
+   = note: this error originates in the derive macro `Table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: table `CityTable` is not in this query's FROM clause
+  --> tests/compile_fail/listed_column_not_in_from_in_union.rs:20:26
+   |
+20 |     let _ = good().union(bad());
+   |                    ----- ^^^^^ this column's table is not in FROM
+   |                    |
+   |                    required by a bound introduced by this call
+   |
+   = note: the query selects from `UserTable`
+   = note: a subquery names a table of the outer query with `.correlated_with(table)`
+help: the trait `ListInScope<UserTable, _>` is not implemented for `(Column<CityTable, i64>,)`
+      but trait `ListInScope<UserTable, ()>` is implemented for `()`
+  --> src/type_rules/column_list.rs
+   |
+   | impl<S: FromSet> ListInScope<S, ()> for () {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Column<CityTable, i64>` to implement `SelectedField<UserTable, _>`
+   = note: required for `(Column<CityTable, i64>,)` to implement `Selection<UserTable, (_,)>`
+   = note: required for `(Column<CityTable, i64>,)` to implement `ListInScope<UserTable, Listed<(_,)>>`
+note: required by a bound in `mizzle::set_operators::<impl mizzle::Select<S, D, C>>::union`
+  --> src/set_operators.rs
+   |
+   |     pub fn union<Q, E, B, R, I, J>(self, other: Select<Q, E, B>) -> Select<S, D, R>
+   |            ----- required by a bound in this associated function
+...
+   |         B: ListInScope<Q, J, Row: SameRows<C::Row>>,
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `mizzle::set_operators::<impl Select<S, D, C>>::union`

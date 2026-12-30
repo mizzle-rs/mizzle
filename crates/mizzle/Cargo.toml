@@ -1,0 +1,37 @@
+[package]
+name = "mizzle"
+description = "Typed SQL-like query builder for PostgreSQL, ported from Drizzle ORM. Driver-free."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+# `IntoValue` and `FromValue` for jiff's `Timestamp`, `civil::DateTime`,
+# `civil::Date`, `civil::Time` and `Span`.
+jiff = ["dep:jiff"]
+# `IntoValue` and `FromValue` for `serde_json::Value`, the value of `json`
+# and `jsonb` columns.
+serde_json = ["dep:serde_json"]
+# `IntoValue` and `FromValue` for `uuid::Uuid`.
+uuid = ["dep:uuid"]
+
+[dependencies]
+mizzle-macros.workspace = true
+jiff = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+thiserror.workspace = true
+uuid = { workspace = true, optional = true }
+
+[dev-dependencies]
+trybuild.workspace = true
+
+[lints]
+workspace = true

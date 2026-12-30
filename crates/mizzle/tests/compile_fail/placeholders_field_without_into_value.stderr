@@ -1,0 +1,22 @@
+error[E0277]: `UserId` cannot be a query parameter
+ --> tests/compile_fail/placeholders_field_without_into_value.rs:8:9
+  |
+8 |     id: UserId,
+  |         ^^^^^^ `UserId` does not implement `IntoValue`
+  |
+help: the trait `IntoValue` is not implemented for `UserId`
+ --> tests/compile_fail/placeholders_field_without_into_value.rs:4:1
+  |
+4 | struct UserId(i64);
+  | ^^^^^^^^^^^^^
+  = note: derive or implement `mizzle::IntoValue` for `UserId` to say which `Value` it becomes
+  = help: the following other types implement trait `IntoValue`:
+            &str
+            Option<T>
+            String
+            Vec<T>
+            Vec<u8>
+            bool
+            f32
+            f64
+          and $N others
