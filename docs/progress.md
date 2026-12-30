@@ -17,6 +17,13 @@ Decisions: links to new entries in decisions.md, or none.
 Commit: <type>: <description>
 ```
 
+### 2026-12-30 An example with axum
+
+Done: `examples/axum-service` is a JSON API that lists, creates, reads and deletes users.
+Tests: ported 0 (total 1213). 1 new test, which sends requests to the routes.
+Decisions: #199.
+Commit: docs: add an example with axum
+
 ### 2026-12-30 New examples in place of the rct ones
 
 Done: `examples/rct-orders` and `examples/rct-orders-service` are deleted, and `examples/with-many` and `examples/service-with-migrations` are new. `examples/basic` reads `DATABASE_URL`. The doctests of the README are in `crates/readme-doctests`.

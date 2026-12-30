@@ -174,6 +174,8 @@ Tests of the kit:
   `cargo run -p service-with-migrations --example migrations -- generate --name <name>`.
   Started by hand, it writes to the schemas `notes_service` and `notes_service_migrations` of the
   test database, which no test uses.
+- `axum-service` and its test share the table `axum_service.users` of the test database. Keep one
+  test there, or give each its own rows.
 
 ## Benchmarks (`crates/mizzle-benchmarks`)
 

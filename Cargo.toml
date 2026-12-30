@@ -13,6 +13,8 @@ keywords = ["postgres", "sql", "query-builder", "migrations", "drizzle"]
 categories = ["database"]
 
 [workspace.dependencies]
+# Only for `examples/axum-service`, as is tower.
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
 deadpool-postgres = { version = "0.15.0", default-features = false }
 mizzle = { path = "crates/mizzle", version = "0.1.0" }
 mizzle-kit = { path = "crates/mizzle-kit", version = "0.1.0" }
@@ -40,6 +42,7 @@ thiserror = "2.0.21"
 tokio = { version = "1.54.2", default-features = false }
 tokio-postgres = { version = "0.7.19", default-features = false }
 tokio-postgres-rustls = { version = "0.14.0", default-features = false, features = ["aws-lc-rs"] }
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
 tracing = { version = "0.1.45", default-features = false }
 tracing-subscriber = { version = "0.3.24", default-features = false, features = ["registry"] }
 trybuild = "1.0.128"

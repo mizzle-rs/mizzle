@@ -1,0 +1,22 @@
+[package]
+name = "axum-service"
+description = "A JSON API for users with axum."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+axum.workspace = true
+mizzle.workspace = true
+mizzle-postgres.workspace = true
+serde.workspace = true
+tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+# Sends a request to the router without a server.
+tower.workspace = true
+
+[lints]
+workspace = true
