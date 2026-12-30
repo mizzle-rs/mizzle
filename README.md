@@ -171,6 +171,8 @@ async fn write(db: &Database, order: &Order, line: &Line) -> Result<(), Error> {
 }
 ```
 
+[`examples/with-many`](examples/with-many/src/main.rs) is a program that reads rows with their lists.
+
 The names are Drizzle's, in snake case. The table "Coming from Drizzle" in the docs of the crate
 `mizzle` lists the forms that differ. In a clone of this repository, `cargo doc --open -p mizzle`
 opens them.
@@ -300,7 +302,8 @@ When a change would remove a table or a column, or can change stored values, `ge
 nothing and prints the arguments that allow it. The docs of `mizzle_kit::run` explain this, renames
 and migrations from two git branches.
 
-[`examples/rct-orders-service`](examples/rct-orders-service) is a whole service with migrations.
+[`examples/service-with-migrations`](examples/service-with-migrations) is a small service with two
+migrations: one creates its table, and one adds a column.
 
 ## Crates
 

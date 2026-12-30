@@ -17,6 +17,13 @@ Decisions: links to new entries in decisions.md, or none.
 Commit: <type>: <description>
 ```
 
+### 2026-12-30 New examples in place of the rct ones
+
+Done: `examples/rct-orders` and `examples/rct-orders-service` are deleted, and `examples/with-many` and `examples/service-with-migrations` are new. `examples/basic` reads `DATABASE_URL`. The doctests of the README are in `crates/readme-doctests`.
+Tests: ported 0 (total 1213). The tests of the two deleted crates are gone.
+Decisions: #198. The lines of #17, #19, #68, #133 and #193 are updated.
+Commit: docs: replace the rct examples with with-many and service-with-migrations
+
 ### 2026-12-29 Security and hardening before 0.1.0
 
 Done: the findings of three security audits (`docs/audit.md`, second pass), and `SECURITY.md`. About 60 expected SQL texts name the tables in subqueries now.

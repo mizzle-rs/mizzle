@@ -1,0 +1,15 @@
+[package]
+name = "with-many"
+description = "Reads each order once, with the list of its lines."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+mizzle.workspace = true
+mizzle-postgres.workspace = true
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

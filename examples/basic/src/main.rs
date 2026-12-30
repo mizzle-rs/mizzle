@@ -1,5 +1,7 @@
 //! The smallest program with mizzle: connect a pool, then write and read rows
-//! in a transaction. Run it with `mise run db:up` and `cargo run -p basic`.
+//! in a transaction. Run it with `mise run db:up` and `mise exec -- cargo run -p basic`.
+//!
+//! It reads `DATABASE_URL`, which `mise.toml` sets for the test Postgres.
 
 use std::time::Duration;
 
@@ -17,7 +19,7 @@ struct User {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut config: Config = "postgres://drizzle:drizzle@localhost:54329/drizzle".parse()?;
+    let mut config: Config = std::env::var("DATABASE_URL")?.parse()?;
     config.options(concat!(
         // Postgres stops a dropped query within a second (Postgres 14 or later).
         "-c client_connection_check_interval=1s ",

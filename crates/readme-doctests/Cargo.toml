@@ -1,0 +1,19 @@
+[package]
+name = "readme-doctests"
+description = "Compiles the code of the README as doctests."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+# What the code of the README uses.
+[dev-dependencies]
+jiff.workspace = true
+mizzle = { workspace = true, features = ["jiff", "uuid"] }
+mizzle-kit.workspace = true
+mizzle-postgres.workspace = true
+tokio = { workspace = true, features = ["macros", "rt"] }
+uuid.workspace = true
+
+[lints]
+workspace = true

@@ -1359,25 +1359,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
 
 [[package]]
-name = "rct-orders"
+name = "readme-doctests"
 version = "0.1.0"
 dependencies = [
- "async-trait",
- "jiff",
- "mizzle",
- "thiserror",
-]
-
-[[package]]
-name = "rct-orders-service"
-version = "0.1.0"
-dependencies = [
- "async-trait",
  "jiff",
  "mizzle",
  "mizzle-kit",
  "mizzle-postgres",
- "rct-orders",
  "tokio",
  "uuid",
 ]
@@ -1540,6 +1528,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782"
 dependencies = [
  "serde_core",
+]
+
+[[package]]
+name = "service-with-migrations"
+version = "0.1.0"
+dependencies = [
+ "mizzle",
+ "mizzle-kit",
+ "mizzle-postgres",
+ "tokio",
 ]
 
 [[package]]
@@ -2413,6 +2411,15 @@ name = "wit-bindgen"
 version = "0.57.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
+
+[[package]]
+name = "with-many"
+version = "0.1.0"
+dependencies = [
+ "mizzle",
+ "mizzle-postgres",
+ "tokio",
+]
 
 [[package]]
 name = "writeable"

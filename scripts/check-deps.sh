@@ -46,7 +46,3 @@ check_allowed mizzle \
   uuid
 check_allowed mizzle-macros syn quote proc-macro2 unicode-ident
 check_count mizzle-postgres 70
-# The rct-shaped domain crate derives tables without tokio or a driver.
-check_allowed rct-orders \
-  mizzle mizzle-macros syn quote proc-macro2 unicode-ident thiserror thiserror-impl \
-  jiff jiff-core async-trait

@@ -127,7 +127,7 @@ cargo test -p mizzle --all-features
 # because only a case that must pass makes trybuild build.
 cargo test -p mizzle --all-features --test compile_fail -- query_type_errors trybuild=<case>
 # The code of the README (#193).
-cargo test -p rct-orders-service --all-features --doc Readme
+cargo test -p readme-doctests --doc
 ```
 
 - A test names several Drizzle cases only when they make the same change. Otherwise a
@@ -168,11 +168,12 @@ Tests of the kit:
 
 ## Examples
 
-- When a table of `examples/rct-orders` or `examples/rct-orders-service` changes, write
-  its migration (#133):
-  `cargo run -p rct-orders-service --example migrations -- generate --name <name>`.
-- Do not start that service by hand under mise: it migrates the shared test database
-  (#133).
+- `basic` and `with-many` have no tests. After a change, run them:
+  `mise exec -- cargo run -p with-many`. They write only to temporary tables.
+- When the table of `service-with-migrations` changes, write its migration:
+  `cargo run -p service-with-migrations --example migrations -- generate --name <name>`.
+  Started by hand, it writes to the schemas `notes_service` and `notes_service_migrations` of the
+  test database, which no test uses.
 
 ## Benchmarks (`crates/mizzle-benchmarks`)
 

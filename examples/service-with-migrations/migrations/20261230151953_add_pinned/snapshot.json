@@ -1,0 +1,79 @@
+{
+  "version": "8",
+  "dialect": "postgres",
+  "id": "2bdc0078-5199-4d1d-b4e3-d8d217738095",
+  "prevIds": [
+    "aade0017-7f8f-453a-923d-137b3774c3e2"
+  ],
+  "ddl": [
+    {
+      "entityType": "schemas",
+      "name": "notes_service"
+    },
+    {
+      "entityType": "tables",
+      "schema": "notes_service",
+      "name": "notes",
+      "isRlsEnabled": false
+    },
+    {
+      "entityType": "columns",
+      "schema": "notes_service",
+      "table": "notes",
+      "name": "id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "name": "notes_id_seq",
+        "type": "always",
+        "increment": "1",
+        "minValue": "1",
+        "maxValue": "9223372036854775807",
+        "startWith": "1",
+        "cache": 1,
+        "cycle": false
+      }
+    },
+    {
+      "entityType": "columns",
+      "schema": "notes_service",
+      "table": "notes",
+      "name": "text",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null
+    },
+    {
+      "entityType": "columns",
+      "schema": "notes_service",
+      "table": "notes",
+      "name": "pinned",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null
+    },
+    {
+      "entityType": "pks",
+      "schema": "notes_service",
+      "table": "notes",
+      "name": "notes_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ]
+    }
+  ],
+  "renames": []
+}

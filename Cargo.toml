@@ -13,7 +13,6 @@ keywords = ["postgres", "sql", "query-builder", "migrations", "drizzle"]
 categories = ["database"]
 
 [workspace.dependencies]
-async-trait = "0.1.92"
 deadpool-postgres = { version = "0.15.0", default-features = false }
 mizzle = { path = "crates/mizzle", version = "0.1.0" }
 mizzle-kit = { path = "crates/mizzle-kit", version = "0.1.0" }

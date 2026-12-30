@@ -225,4 +225,4 @@ Project done:
   and the kit `pg-*` tests are ported and green.
 - Every join case is ported and green.
 - Budgets are met.
-- The rct-shaped example compiles and passes.
+- The examples compile and run.
